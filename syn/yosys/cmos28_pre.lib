@@ -1,0 +1,547 @@
+/* ============================================================================
+ * Generic 28nm CMOS Standard-Cell Liberty Library (Open-Source Pre-Signoff)
+ *   - Calibration: 28nm HP/SVT Typical (TT, 0.90V, 25C), 1 GE = NAND2_X1 = 0.50 um^2
+ *   - Time unit: 1ns, Cap unit: 1pF, Area unit: um^2 (divide by 0.50 for exact GE!)
+ *   - Compatible with BOTH Yosys 0.69 (dfflibmap + abc) and OpenSTA 3.1.0!
+ *   - NOTE: Used strictly for Phase 3 relative PPA & timing pre-signoff before
+ *           Phase 4 commercial 28nm foundry PDK + Synopsys DC sign-off.
+ * ============================================================================ */
+library(cmos28_pre) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  pulling_resistance_unit : "1kohm";
+  capacitive_load_unit(1, pf);
+  nom_process : 1.0;
+  nom_voltage : 0.9;
+  nom_temperature : 25.0;
+  default_fanout_load : 1.0;
+  default_max_transition : 0.30;
+
+  slew_lower_threshold_pct_fall : 20.0;
+  slew_upper_threshold_pct_fall : 80.0;
+  slew_lower_threshold_pct_rise : 20.0;
+  slew_upper_threshold_pct_rise : 80.0;
+  input_threshold_pct_fall : 50.0;
+  input_threshold_pct_rise : 50.0;
+  output_threshold_pct_fall : 50.0;
+  output_threshold_pct_rise : 50.0;
+
+  lu_table_template(del_2x2) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1("0.010, 0.100");
+    index_2("0.002, 0.030");
+  }
+  lu_table_template(chk_2x2) {
+    variable_1 : constrained_pin_transition;
+    variable_2 : related_pin_transition;
+    index_1("0.010, 0.100");
+    index_2("0.010, 0.100");
+  }
+
+  /* INV_X1: 0.67 GE (0.335 um^2), ~14 ps */
+  cell(INV_X1) {
+    area : 0.335;
+    pin(A) { direction : input; capacitance : 0.0012; }
+    pin(Y) {
+      direction : output;
+      function : "!A";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.012, 0.038", "0.022, 0.052"); }
+        rise_transition(del_2x2) { values("0.010, 0.042", "0.020, 0.056"); }
+        cell_fall(del_2x2)       { values("0.011, 0.035", "0.020, 0.048"); }
+        fall_transition(del_2x2) { values("0.009, 0.038", "0.018, 0.050"); }
+      }
+    }
+  }
+
+  /* INV_X2: 1.00 GE (0.500 um^2), faster drive */
+  cell(INV_X2) {
+    area : 0.500;
+    pin(A) { direction : input; capacitance : 0.0024; }
+    pin(Y) {
+      direction : output;
+      function : "!A";
+      max_capacitance : 0.120;
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.010, 0.022", "0.018, 0.034"); }
+        rise_transition(del_2x2) { values("0.008, 0.024", "0.016, 0.036"); }
+        cell_fall(del_2x2)       { values("0.009, 0.020", "0.017, 0.031"); }
+        fall_transition(del_2x2) { values("0.008, 0.022", "0.015, 0.033"); }
+      }
+    }
+  }
+
+  /* BUF_X2: 1.33 GE (0.665 um^2) */
+  cell(BUF_X2) {
+    area : 0.665;
+    pin(A) { direction : input; capacitance : 0.0018; }
+    pin(Y) {
+      direction : output;
+      function : "A";
+      max_capacitance : 0.120;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.020, 0.034", "0.030, 0.048"); }
+        rise_transition(del_2x2) { values("0.010, 0.024", "0.018, 0.036"); }
+        cell_fall(del_2x2)       { values("0.019, 0.032", "0.028, 0.045"); }
+        fall_transition(del_2x2) { values("0.009, 0.022", "0.017, 0.033"); }
+      }
+    }
+  }
+
+  /* BUF_X4: 2.00 GE (1.000 um^2) — Medium fanout buffer */
+  cell(BUF_X4) {
+    area : 1.000;
+    pin(A) { direction : input; capacitance : 0.0032; }
+    pin(Y) {
+      direction : output;
+      function : "A";
+      max_capacitance : 0.250;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.018, 0.026", "0.026, 0.036"); }
+        rise_transition(del_2x2) { values("0.008, 0.016", "0.014, 0.024"); }
+        cell_fall(del_2x2)       { values("0.017, 0.024", "0.024, 0.034"); }
+        fall_transition(del_2x2) { values("0.008, 0.015", "0.013, 0.022"); }
+      }
+    }
+  }
+
+  /* BUF_X8: 3.33 GE (1.665 um^2) — High fanout buffer */
+  cell(BUF_X8) {
+    area : 1.665;
+    pin(A) { direction : input; capacitance : 0.0060; }
+    pin(Y) {
+      direction : output;
+      function : "A";
+      max_capacitance : 0.500;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.018, 0.022", "0.024, 0.030"); }
+        rise_transition(del_2x2) { values("0.008, 0.012", "0.012, 0.018"); }
+        cell_fall(del_2x2)       { values("0.017, 0.021", "0.023, 0.028"); }
+        fall_transition(del_2x2) { values("0.007, 0.011", "0.011, 0.017"); }
+      }
+    }
+  }
+
+  /* BUF_X16: 6.00 GE (3.000 um^2) — Clock/enable tree buffer */
+  cell(BUF_X16) {
+    area : 3.000;
+    pin(A) { direction : input; capacitance : 0.0110; }
+    pin(Y) {
+      direction : output;
+      function : "A";
+      max_capacitance : 1.000;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.018, 0.020", "0.022, 0.026"); }
+        rise_transition(del_2x2) { values("0.007, 0.010", "0.011, 0.015"); }
+        cell_fall(del_2x2)       { values("0.017, 0.019", "0.021, 0.025"); }
+        fall_transition(del_2x2) { values("0.007, 0.009", "0.010, 0.014"); }
+      }
+    }
+  }
+
+  /* NAND2_X1: 1.00 GE (0.500 um^2) — Reference Gate Equivalent! */
+  cell(NAND2_X1) {
+    area : 0.500;
+    pin(A) { direction : input; capacitance : 0.0014; }
+    pin(B) { direction : input; capacitance : 0.0014; }
+    pin(Y) {
+      direction : output;
+      function : "!(A & B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.016, 0.046", "0.028, 0.062"); }
+        rise_transition(del_2x2) { values("0.012, 0.048", "0.024, 0.064"); }
+        cell_fall(del_2x2)       { values("0.015, 0.044", "0.026, 0.058"); }
+        fall_transition(del_2x2) { values("0.011, 0.044", "0.022, 0.058"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.017, 0.048", "0.029, 0.064"); }
+        rise_transition(del_2x2) { values("0.012, 0.048", "0.024, 0.064"); }
+        cell_fall(del_2x2)       { values("0.016, 0.046", "0.027, 0.060"); }
+        fall_transition(del_2x2) { values("0.011, 0.044", "0.022, 0.058"); }
+      }
+    }
+  }
+
+  /* NOR2_X1: 1.00 GE (0.500 um^2) */
+  cell(NOR2_X1) {
+    area : 0.500;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "!(A | B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.018, 0.052", "0.030, 0.068"); }
+        rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); }
+        cell_fall(del_2x2)       { values("0.015, 0.044", "0.026, 0.058"); }
+        fall_transition(del_2x2) { values("0.011, 0.044", "0.022, 0.058"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.019, 0.054", "0.031, 0.070"); }
+        rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); }
+        cell_fall(del_2x2)       { values("0.016, 0.046", "0.027, 0.060"); }
+        fall_transition(del_2x2) { values("0.011, 0.044", "0.022, 0.058"); }
+      }
+    }
+  }
+
+  /* AND2_X1: 1.33 GE (0.665 um^2) */
+  cell(AND2_X1) {
+    area : 0.665;
+    pin(A) { direction : input; capacitance : 0.0014; }
+    pin(B) { direction : input; capacitance : 0.0014; }
+    pin(Y) {
+      direction : output;
+      function : "(A & B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.024, 0.054", "0.036, 0.070"); }
+        rise_transition(del_2x2) { values("0.012, 0.046", "0.022, 0.060"); }
+        cell_fall(del_2x2)       { values("0.022, 0.050", "0.034, 0.066"); }
+        fall_transition(del_2x2) { values("0.011, 0.042", "0.020, 0.056"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.025, 0.056", "0.037, 0.072"); }
+        rise_transition(del_2x2) { values("0.012, 0.046", "0.022, 0.060"); }
+        cell_fall(del_2x2)       { values("0.023, 0.052", "0.035, 0.068"); }
+        fall_transition(del_2x2) { values("0.011, 0.042", "0.020, 0.056"); }
+      }
+    }
+  }
+
+  /* OR2_X1: 1.33 GE (0.665 um^2) */
+  cell(OR2_X1) {
+    area : 0.665;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "(A | B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.026, 0.056", "0.038, 0.072"); }
+        rise_transition(del_2x2) { values("0.012, 0.046", "0.022, 0.060"); }
+        cell_fall(del_2x2)       { values("0.024, 0.052", "0.036, 0.068"); }
+        fall_transition(del_2x2) { values("0.011, 0.042", "0.020, 0.056"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : positive_unate;
+        cell_rise(del_2x2)       { values("0.027, 0.058", "0.039, 0.074"); }
+        rise_transition(del_2x2) { values("0.012, 0.046", "0.022, 0.060"); }
+        cell_fall(del_2x2)       { values("0.025, 0.054", "0.037, 0.070"); }
+        fall_transition(del_2x2) { values("0.011, 0.042", "0.020, 0.056"); }
+      }
+    }
+  }
+
+  /* XOR2_X1: 2.33 GE (1.165 um^2) */
+  cell(XOR2_X1) {
+    area : 1.165;
+    pin(A) { direction : input; capacitance : 0.0018; }
+    pin(B) { direction : input; capacitance : 0.0018; }
+    pin(Y) {
+      direction : output;
+      function : "(A ^ B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.032, 0.066", "0.046, 0.084"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); }
+        cell_fall(del_2x2)       { values("0.030, 0.062", "0.044, 0.080"); }
+        fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.033, 0.068", "0.047, 0.086"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); }
+        cell_fall(del_2x2)       { values("0.031, 0.064", "0.045, 0.082"); }
+        fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); }
+      }
+    }
+  }
+
+  /* XNOR2_X1: 2.33 GE (1.165 um^2) */
+  cell(XNOR2_X1) {
+    area : 1.165;
+    pin(A) { direction : input; capacitance : 0.0018; }
+    pin(B) { direction : input; capacitance : 0.0018; }
+    pin(Y) {
+      direction : output;
+      function : "!(A ^ B)";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "A";
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.032, 0.066", "0.046, 0.084"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); }
+        cell_fall(del_2x2)       { values("0.030, 0.062", "0.044, 0.080"); }
+        fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.033, 0.068", "0.047, 0.086"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); }
+        cell_fall(del_2x2)       { values("0.031, 0.064", "0.045, 0.082"); }
+        fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); }
+      }
+    }
+  }
+
+  /* AOI21_X1: 1.33 GE (0.665 um^2) */
+  cell(AOI21_X1) {
+    area : 0.665;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(C) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "!((A & B) | C)";
+      max_capacitance : 0.060;
+      timing() { related_pin : "A"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.022, 0.056", "0.034, 0.072"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.020, 0.052", "0.032, 0.068"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+      timing() { related_pin : "B"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.023, 0.058", "0.035, 0.074"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.021, 0.054", "0.033, 0.070"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+      timing() { related_pin : "C"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.020, 0.054", "0.032, 0.070"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.018, 0.050", "0.030, 0.066"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+    }
+  }
+
+  /* OAI21_X1: 1.33 GE (0.665 um^2) */
+  cell(OAI21_X1) {
+    area : 0.665;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(C) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "!((A | B) & C)";
+      max_capacitance : 0.060;
+      timing() { related_pin : "A"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.023, 0.058", "0.035, 0.074"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.021, 0.054", "0.033, 0.070"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+      timing() { related_pin : "B"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.024, 0.060", "0.036, 0.076"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.022, 0.056", "0.034, 0.072"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+      timing() { related_pin : "C"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.020, 0.054", "0.032, 0.070"); } rise_transition(del_2x2) { values("0.014, 0.052", "0.026, 0.068"); } cell_fall(del_2x2) { values("0.018, 0.050", "0.030, 0.066"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.064"); } }
+    }
+  }
+
+  /* AOI22_X1: 1.67 GE (0.835 um^2) */
+  cell(AOI22_X1) {
+    area : 0.835;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(C) { direction : input; capacitance : 0.0015; }
+    pin(D) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "!((A & B) | (C & D))";
+      max_capacitance : 0.060;
+      timing() { related_pin : "A"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.025, 0.060", "0.037, 0.076"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.023, 0.056", "0.035, 0.072"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "B"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.026, 0.062", "0.038, 0.078"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.024, 0.058", "0.036, 0.074"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "C"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.025, 0.060", "0.037, 0.076"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.023, 0.056", "0.035, 0.072"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "D"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.026, 0.062", "0.038, 0.078"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.024, 0.058", "0.036, 0.074"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+    }
+  }
+
+  /* OAI22_X1: 1.67 GE (0.835 um^2) */
+  cell(OAI22_X1) {
+    area : 0.835;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(C) { direction : input; capacitance : 0.0015; }
+    pin(D) { direction : input; capacitance : 0.0015; }
+    pin(Y) {
+      direction : output;
+      function : "!((A | B) & (C | D))";
+      max_capacitance : 0.060;
+      timing() { related_pin : "A"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.026, 0.062", "0.038, 0.078"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.024, 0.058", "0.036, 0.074"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "B"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.027, 0.064", "0.039, 0.080"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.025, 0.060", "0.037, 0.076"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "C"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.026, 0.062", "0.038, 0.078"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.024, 0.058", "0.036, 0.074"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+      timing() { related_pin : "D"; timing_sense : negative_unate; cell_rise(del_2x2) { values("0.027, 0.064", "0.039, 0.080"); } rise_transition(del_2x2) { values("0.015, 0.054", "0.027, 0.070"); } cell_fall(del_2x2) { values("0.025, 0.060", "0.037, 0.076"); } fall_transition(del_2x2) { values("0.014, 0.050", "0.025, 0.066"); } }
+    }
+  }
+
+  /* MUX2_X1: 2.33 GE (1.165 um^2) */
+  cell(MUX2_X1) {
+    area : 1.165;
+    pin(A) { direction : input; capacitance : 0.0015; }
+    pin(B) { direction : input; capacitance : 0.0015; }
+    pin(S) { direction : input; capacitance : 0.0020; }
+    pin(Y) {
+      direction : output;
+      function : "((!S & A) | (S & B))";
+      max_capacitance : 0.060;
+      timing() { related_pin : "A"; timing_sense : positive_unate; cell_rise(del_2x2) { values("0.028, 0.060", "0.040, 0.076"); } rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); } cell_fall(del_2x2) { values("0.026, 0.056", "0.038, 0.072"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); } }
+      timing() { related_pin : "B"; timing_sense : positive_unate; cell_rise(del_2x2) { values("0.028, 0.060", "0.040, 0.076"); } rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); } cell_fall(del_2x2) { values("0.026, 0.056", "0.038, 0.072"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); } }
+      timing() { related_pin : "S"; timing_sense : non_unate;      cell_rise(del_2x2) { values("0.034, 0.068", "0.048, 0.086"); } rise_transition(del_2x2) { values("0.014, 0.050", "0.026, 0.066"); } cell_fall(del_2x2) { values("0.032, 0.064", "0.046, 0.082"); } fall_transition(del_2x2) { values("0.013, 0.048", "0.024, 0.062"); } }
+    }
+  }
+
+  /* DFFR_X1: 5.00 GE (2.500 um^2) — Active-low Async Reset DFF */
+  cell(DFFR_X1) {
+    area : 2.500;
+    ff(IQ, IQN) {
+      clocked_on : "CK";
+      next_state : "D";
+      clear : "!RN";
+    }
+    pin(CK) { direction : input; clock : true; capacitance : 0.0020; }
+    pin(RN) { direction : input; capacitance : 0.0016; }
+    pin(D) {
+      direction : input;
+      capacitance : 0.0015;
+      timing() {
+        related_pin : "CK";
+        timing_type : setup_rising;
+        rise_constraint(chk_2x2) { values("0.030, 0.038", "0.038, 0.046"); }
+        fall_constraint(chk_2x2) { values("0.030, 0.038", "0.038, 0.046"); }
+      }
+      timing() {
+        related_pin : "CK";
+        timing_type : hold_rising;
+        rise_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+        fall_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+      }
+    }
+    pin(Q) {
+      direction : output;
+      function : "IQ";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "CK";
+        timing_type : rising_edge;
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.052, 0.084", "0.064, 0.098"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.024, 0.064"); }
+        cell_fall(del_2x2)       { values("0.050, 0.080", "0.062, 0.094"); }
+        fall_transition(del_2x2) { values("0.013, 0.046", "0.022, 0.060"); }
+      }
+      timing() {
+        related_pin : "RN";
+        timing_type : clear;
+        timing_sense : positive_unate;
+        cell_fall(del_2x2)       { values("0.045, 0.075", "0.055, 0.088"); }
+        fall_transition(del_2x2) { values("0.013, 0.046", "0.022, 0.060"); }
+      }
+    }
+  }
+
+  /* DFFS_X1: 5.00 GE (2.500 um^2) — Active-low Async Set DFF (for reset-to-1 bits) */
+  cell(DFFS_X1) {
+    area : 2.500;
+    ff(IQ, IQN) {
+      clocked_on : "CK";
+      next_state : "D";
+      preset : "!SN";
+    }
+    pin(CK) { direction : input; clock : true; capacitance : 0.0020; }
+    pin(SN) { direction : input; capacitance : 0.0016; }
+    pin(D) {
+      direction : input;
+      capacitance : 0.0015;
+      timing() {
+        related_pin : "CK";
+        timing_type : setup_rising;
+        rise_constraint(chk_2x2) { values("0.030, 0.038", "0.038, 0.046"); }
+        fall_constraint(chk_2x2) { values("0.030, 0.038", "0.038, 0.046"); }
+      }
+      timing() {
+        related_pin : "CK";
+        timing_type : hold_rising;
+        rise_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+        fall_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+      }
+    }
+    pin(Q) {
+      direction : output;
+      function : "IQ";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "CK";
+        timing_type : rising_edge;
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.052, 0.084", "0.064, 0.098"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.024, 0.064"); }
+        cell_fall(del_2x2)       { values("0.050, 0.080", "0.062, 0.094"); }
+        fall_transition(del_2x2) { values("0.013, 0.046", "0.022, 0.060"); }
+      }
+      timing() {
+        related_pin : "SN";
+        timing_type : preset;
+        timing_sense : negative_unate;
+        cell_rise(del_2x2)       { values("0.045, 0.075", "0.055, 0.088"); }
+        rise_transition(del_2x2) { values("0.013, 0.046", "0.022, 0.060"); }
+      }
+    }
+  }
+
+  /* DFF_X1: 4.33 GE (2.165 um^2) — Plain DFF */
+  cell(DFF_X1) {
+    area : 2.165;
+    ff(IQ, IQN) {
+      clocked_on : "CK";
+      next_state : "D";
+    }
+    pin(CK) { direction : input; clock : true; capacitance : 0.0020; }
+    pin(D) {
+      direction : input;
+      capacitance : 0.0015;
+      timing() {
+        related_pin : "CK";
+        timing_type : setup_rising;
+        rise_constraint(chk_2x2) { values("0.028, 0.036", "0.036, 0.044"); }
+        fall_constraint(chk_2x2) { values("0.028, 0.036", "0.036, 0.044"); }
+      }
+      timing() {
+        related_pin : "CK";
+        timing_type : hold_rising;
+        rise_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+        fall_constraint(chk_2x2) { values("0.010, 0.014", "0.010, 0.014"); }
+      }
+    }
+    pin(Q) {
+      direction : output;
+      function : "IQ";
+      max_capacitance : 0.060;
+      timing() {
+        related_pin : "CK";
+        timing_type : rising_edge;
+        timing_sense : non_unate;
+        cell_rise(del_2x2)       { values("0.048, 0.080", "0.060, 0.094"); }
+        rise_transition(del_2x2) { values("0.014, 0.050", "0.024, 0.064"); }
+        cell_fall(del_2x2)       { values("0.046, 0.076", "0.058, 0.090"); }
+        fall_transition(del_2x2) { values("0.013, 0.046", "0.022, 0.060"); }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "lut_name": "u64_to_gauss_q6 (256-entry dyadic leading-one + mantissa Q3.6 ICDF)",
+  "scale_1sigma": 64.0,
+  "analytical_std": 63.978286,
+  "analytical_excess_kurtosis": 0.000116,
+  "max_q6_val": 366,
+  "max_sigma_reach": 5.71875,
+  "mc_10m_white_q6": {
+    "std": 63.97752,
+    "std_rel_err_pct": -0.0351,
+    "excess_kurtosis": -0.00038,
+    "tail_rel_err_pct": {
+      "2.0_sigma": 2.96,
+      "2.5_sigma": 2.21,
+      "3.0_sigma": -0.27,
+      "3.5_sigma": 3.92
+    }
+  },
+  "mc_10m_post_5tap_colored_fir": {
+    "std": 63.98948,
+    "std_rel_err_pct": -0.0164,
+    "excess_kurtosis": -0.00071,
+    "tail_rel_err_pct": {
+      "2.0_sigma": -0.12,
+      "2.5_sigma": -0.11,
+      "3.0_sigma": -0.26,
+      "3.5_sigma": 0.42,
+      "4.0_sigma": -3.07,
+      "4.5_sigma": 0.07
+    }
+  }
+}

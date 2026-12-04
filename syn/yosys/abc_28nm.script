@@ -1,0 +1,17 @@
+# Clean ABC timing-driven mapping + high-fanout buffer tree synthesis (HFS)
+strash
+&get -n
+&fraig -x
+&put
+scorr
+dc2
+dretime
+strash
+&get -n
+&dch -f
+&nf -D 1000
+&put
+buffer -N 16
+upsize -D 1000
+dnsize -D 1000
+stime -p

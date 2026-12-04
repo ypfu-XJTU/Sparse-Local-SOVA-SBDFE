@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Verilator / Simulation Build Outputs
+verif/build/
+verif/vectors/*.bin
+fpga/sim/build/
+obj_dir/
+obj_*/
+simv*
+csrc/
+*.vcd
+*.fsdb
+*.saif
+*.key
+ucli.key
+
+# Vivado / FPGA Build & Raw Logs
+fpga/work*/
+fpga/reports_system/
+fpga/reports_cores/*.rpt
+fpga/reports_cores/*.log
+fpga/reports_cores/*_row.csv
+*.jou
+*.log
+!results/phase3_verilator_regression.log
+*.str
+*.bit
+*.dcp
+*.xsa
+.Xil/
+
+# Yosys / OpenSTA / Synopsys DC Outputs & Proprietary PDK Files
+syn/yosys/out/
+syn/yosys/out_hier/
+syn/dc/work_28nm/
+syn/dc/work_saif/
+syn/dc/saif_out/
+syn/dc/reports_28nm/
+syn/dc/*.tar.gz
+syn/dc/*.v
+syn/dc/*.sdf
+*.db
+*.sldb
+*.lib
+!syn/yosys/cmos28_pre.lib
+*.sdf
+*.spef
+*_mapped.v
+WORK_*/
+alib-52/
+default.svf
+command.log
+filenames.log
+
+# Large Raw IEEE S-Parameter Archives (fetch via scripts/fetch_ieee_channels.py)
+channels/raw/
+channels/selected/
+external/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

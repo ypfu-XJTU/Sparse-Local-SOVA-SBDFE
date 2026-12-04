@@ -1,0 +1,80 @@
+{
+  "nominal_41p2dB_3pct_act": {
+    "snr_db": 41.2,
+    "w8_hex": "fa7e4fc42e157ca04ffc",
+    "w6_hex": "f57e90d052f300f",
+    "w15_hex": "3feffc00ffbfdffffbfe402f903c13bcd04bfc",
+    "b_near_hex": "dd9fd2d",
+    "b_far_hex": "0000f",
+    "alpha_sova": 50,
+    "icg_audit": {
+      "Compact_28d": {
+        "lane_act_rate": 0.0367584228515625,
+        "eng_slot_util": 0.27593994140625,
+        "subgrp_ovf_rate": 0.0296630859375,
+        "eng_clk_active_ratio": 0.728965819456617,
+        "eng_clk_gated_off_pct": 27.103418054338302
+      },
+      "Balanced_36d": {
+        "lane_act_rate": 0.0367584228515625,
+        "eng_slot_util": 0.19384765625,
+        "subgrp_ovf_rate": 0.0047607421875,
+        "eng_clk_active_ratio": 0.49536225533158046,
+        "eng_clk_gated_off_pct": 50.46377446684196
+      },
+      "MaxPerf_64d": {
+        "lane_act_rate": 0.0367584228515625,
+        "eng_slot_util": 0.146575927734375,
+        "subgrp_ovf_rate": 0.0010986328125,
+        "eng_clk_active_ratio": 0.4077563540753725,
+        "eng_clk_gated_off_pct": 59.224364592462756
+      },
+      "Balanced_W64": {
+        "lane_act_rate": 0.0366668701171875,
+        "eng_slot_util": 0.19340006510416666,
+        "subgrp_ovf_rate": 0.004638671875,
+        "eng_clk_active_ratio": 0.4963959988231833,
+        "eng_clk_gated_off_pct": 50.36040011768167
+      }
+    }
+  },
+  "stress_37p0dB_15pct_act": {
+    "snr_db": 37.0,
+    "w8_hex": "fd3eefb3f40ac54f380d",
+    "w6_hex": "f77ed0c452f3c0d",
+    "w15_hex": "3feffc00ffbfdffffbfe801f943e12fd103ffe",
+    "b_near_hex": "e1bbf2d",
+    "b_far_hex": "000fb",
+    "alpha_sova": 51,
+    "icg_audit": {
+      "Compact_28d": {
+        "lane_act_rate": 0.158477783203125,
+        "eng_slot_util": 0.8016357421875,
+        "subgrp_ovf_rate": 0.452392578125,
+        "eng_clk_active_ratio": 0.9976993865030674,
+        "eng_clk_gated_off_pct": 0.23006134969325576
+      },
+      "Balanced_36d": {
+        "lane_act_rate": 0.158477783203125,
+        "eng_slot_util": 0.6852213541666666,
+        "subgrp_ovf_rate": 0.2550048828125,
+        "eng_clk_active_ratio": 0.9738533450189892,
+        "eng_clk_gated_off_pct": 2.6146654981010764
+      },
+      "MaxPerf_64d": {
+        "lane_act_rate": 0.158477783203125,
+        "eng_slot_util": 0.577667236328125,
+        "subgrp_ovf_rate": 0.12451171875,
+        "eng_clk_active_ratio": 0.937691717791411,
+        "eng_clk_gated_off_pct": 6.230828220858897
+      },
+      "Balanced_W64": {
+        "lane_act_rate": 0.15839385986328125,
+        "eng_slot_util": 0.6848958333333334,
+        "subgrp_ovf_rate": 0.2548828125,
+        "eng_clk_active_ratio": 0.9733377463959988,
+        "eng_clk_gated_off_pct": 2.6662253604001207
+      }
+    }
+  }
+}

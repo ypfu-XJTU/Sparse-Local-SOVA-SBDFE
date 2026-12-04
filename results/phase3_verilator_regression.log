@@ -1,0 +1,23 @@
+
+--- Building & Verifying sb_dfe_base (sb_dfe_base -GW=32 -GN_FFE=8 -GH_LEN=16) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_sb_dfe_base.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying sb_dfe_cure_ref (sb_dfe_cure_ref -GW=32 -GN_FFE=8 -GH_LEN=16 -GK_WIN=7) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_sb_dfe_cure_ref.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying mlsd_sova_ref (mlsd_sova_ref -GW=32 -GN_FFE=15 -GH_PRE=8 -GH_POST=8) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_mlsd_sova_ref.bin | W=32 N_FFE=15 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying prop_balanced (sb_dfe_soft_proposed -GW=32 -GN_FFE=8 -GH_LEN=16 -GG=2 -GM_G=3 -GK_WIN=7) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_prop_balanced.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying prop_compact (sb_dfe_soft_proposed -GW=32 -GN_FFE=8 -GH_LEN=16 -GG=2 -GM_G=2 -GK_WIN=8) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_prop_compact.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying prop_maxperf (sb_dfe_soft_proposed -GW=32 -GN_FFE=8 -GH_LEN=16 -GG=2 -GM_G=4 -GK_WIN=9) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_prop_maxperf.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+--- Building & Verifying prop_w64 (sb_dfe_soft_proposed -GW=64 -GN_FFE=8 -GH_LEN=16 -GG=4 -GM_G=3 -GK_WIN=7) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+[VERILATOR] verif/vectors/vec_prop_w64.bin | W=64 N_FFE= 8 | checked= 102016 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
+
+=== ALL 7 VERILATOR BIT-TRUE TARGETS PASSED WITH 0 MISMATCH! ===

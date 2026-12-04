@@ -1,0 +1,156 @@
+{
+  "spec_version": "Phase2.5_Gate2_Hardened_Frozen_v2.0",
+  "project": "IEEE TCAS-II: Error-Propagation-Aware Sparse Local-Trellis Soft-Output SB-DFE for 112G/224G PAM-4 SerDes",
+  "gate2_status": "PASSED_HARDENED",
+  "reviewer2_fixes_applied": [
+    "Corrected Paper 01 Fig. 2(b) true hardware baseline: 44 secondary 9-tap decisors (single linear chain D''_{-6..37}) + 88 11-bit squarers at W=32, k=7 (76 decisors + 152 squarers at W=64), replacing erroneous 39x7=273 estimate.",
+    "Removed GlobalSort across sub-groups -> replaced with strictly local <=M_g LocalGroupSort inside each independent sub-group for true O(1) critical-path scaling from W=32 to W=64.",
+    "Removed Case B1 (Prefix-Merge) & eng_pref_dpm/d_span registers -> collapsed all soft-output cases into ONE exact Max-Log-MAP identity L = 0.25*(G_win - G_comp) with G_pri == 0 (improving CER while cutting control/register overhead).",
+    "Renamed i.i.d. overflow curve to 'i.i.d. Lower Bound' and added exact zero-free-parameter 2-State Markov correlated cluster overflow model.",
+    "Switched primary frozen default to Balanced (G=2, M_g=3, k=7 -> 36 sec dec = -18.2% vs Paper 01's 44, 0 squarers vs 88) and kept M_g/k_win parameterized in Phase 3 RTL for silicon-measured Compact (28d) / Balanced (36d) / Max-Perf (64d) PPA Pareto."
+  ],
+  "front_end": {
+    "adc_bits": 7,
+    "n_ffe_primary": 8,
+    "n_ffe_paper01_1to1_table2_row": 6,
+    "table2_fairness_rule": "Primary Table II compares all architectures at identical 8-tap FFE (with Paper 01 re-synthesized at 8-FFE); a separate 6-FFE reference row provides 1-to-1 alignment with Paper 01's published 6-FFE.",
+    "n_dfe": 9,
+    "b1_kkt_cap": 0.70,
+    "sliding_block_history_h_len": 16
+  },
+  "pillar1_algorithm": {
+    "name": "Error-Propagation-Aware Sparse Local-Trellis SOVA (Unified Single-Formula)",
+    "uncertainty_threshold_alpha_th": 0.45,
+    "branch_metric": {
+      "type": "4-segment power-of-2 Shift-Add PWL-Quad (zero multipliers, zero ROM)",
+      "formula": {
+        "[0.0, 0.5)": "0.5 * |e| = |e| >> 1",
+        "[0.5, 1.0)": "1.5 * |e| - 0.5 = |e| + (|e| >> 1) - 0.5",
+        "[1.0, 2.0)": "3.0 * |e| - 2.0 = (|e| << 1) + |e| - 2.0",
+        "[2.0, inf)": "6.0 * |e| - 8.0 = (|e| << 2) + (|e| << 1) - 8.0"
+      },
+      "llr_scale_factor": "0.25 (exact >> 2 bit shift)"
+    },
+    "commit_policy": "Strictly Local-Group Max-Gain Commit (sorts only <= M_g engines inside each independent sub-group) over divergence span [slot .. slot + last_div] with causal cross-subgroup overlap guard",
+    "unified_soft_output_formula": "Define hypothesis gain G(P) = PM(P_pri) - PM(P) with G(P_pri) == 0. Every update uses L_seq(P_win, P_comp) = 0.25 * (G(P_win) - G(P_comp)) >= 0 across: (1) active non-flip (0 - G_e), (2) committed flip (G_e - 0), and (3) superseded competing engine vs committed blocker (G_eb - G_e).",
+    "two_pass_update": [
+      "Pass 5A (Disjoint Root j == 0): Replace raw 1-symbol slicer bit LLR with sequence LLR L_seq (lifts verified-correct false alarms out of Chase Q=6)",
+      "Pass 5B (Propagated Tail j >= 1 & Superseded Competing Paths): Bit-level Max-Log-MAP min-capping L^(b)[n+j] <- min(L^(b), L_seq) across differing Gray bits, redirecting llr_sign (MSB/LSB) and handling both 1-level & 2-level PAM-4 jumps"
+    ]
+  },
+  "pillar2_microarchitecture": {
+    "name": "True O(1) Partitioned Non-Blocking Shared-Pool 9-Tap Local-Trellis Engine",
+    "paper01_true_baseline_W32": {
+      "primary_9tap_decisors": 54,
+      "secondary_9tap_decisors": 44,
+      "squarers_11bit": 88
+    },
+    "paper01_true_baseline_W64": {
+      "primary_9tap_decisors": 86,
+      "secondary_9tap_decisors": 76,
+      "squarers_11bit": 152
+    },
+    "parameterized_rtl_family_W32_875MHz": {
+      "primary_default_balanced": {
+        "G": 2,
+        "L_g": 16,
+        "M_g": 3,
+        "k_win": 7,
+        "n_engines": 6,
+        "primary_9tap_decisors": 54,
+        "secondary_9tap_decisors": 36,
+        "vs_paper01_sec_decisors_pct": -18.2,
+        "squarers": 0,
+        "engine_load_bus_bits_est": "~135-145b (18b 9-tap 2b history + 60b FFE + 48b primary BM)"
+      },
+      "compact_option": {
+        "G": 2,
+        "L_g": 16,
+        "M_g": 2,
+        "k_win": 8,
+        "n_engines": 4,
+        "primary_9tap_decisors": 55,
+        "secondary_9tap_decisors": 28,
+        "vs_paper01_sec_decisors_pct": -36.4,
+        "squarers": 0
+      },
+      "maxperf_option": {
+        "G": 2,
+        "L_g": 16,
+        "M_g": 4,
+        "k_win": 9,
+        "n_engines": 8,
+        "primary_9tap_decisors": 56,
+        "secondary_9tap_decisors": 64,
+        "vs_paper01_sec_decisors_pct": 45.5,
+        "squarers": 0
+      }
+    },
+    "scaling_W64_875MHz_balanced": {
+      "G": 4,
+      "L_g": 16,
+      "M_g": 3,
+      "k_win": 7,
+      "n_engines": 12,
+      "secondary_9tap_decisors": 72,
+      "vs_paper01_W64_sec_decisors_pct": -5.3,
+      "squarers": 0,
+      "critical_path_scaling": "Strict O(1): local 16:3 Min-Margin arbiter + local 3-engine Max-Gain sort"
+    },
+    "silicon_area_policy": "Final area & power claims will be reported strictly from actual Phase 3 Yosys and Phase 4 28nm Synopsys DC synthesis across Compact (28d) / Balanced (36d) / Max-Perf (64d) vs re-synthesized Paper 01 (44d + 88 sq) and 4-state SOVA."
+  },
+  "circuit_implementation_details_secondary": {
+    "far_taps_5_to_9_quantization_bits": 4,
+    "far_taps_range": "[-0.25, +0.25]",
+    "output_soft_llr_bits": 5,
+    "output_soft_llr_full_scale": 1.5,
+    "output_soft_sign_bits": 1,
+    "clock_gating": "Identical standard ICG applied across all 4 RTL architectures for fair 28nm power comparison"
+  },
+  "gate2_verified_metrics_4p19M_syms": {
+    "CH4_200G_KR_31.4dB_at_Inner_1e-3": {
+      "P01_44dec_88sq_dB": 39.432,
+      "Compact_28dec_0sq_dB": 38.625,
+      "Balanced_36dec_0sq_dB": 38.508,
+      "MaxPerf_64dec_0sq_dB": 38.353,
+      "SOVA_4st_15F_dB": 37.899,
+      "gain_Compact_vs_P01_dB": 0.807,
+      "gain_Balanced_vs_P01_dB": 0.924,
+      "gain_MaxPerf_vs_P01_dB": 1.079,
+      "gap_Balanced_to_SOVA15F_dB": 0.609,
+      "overconfident_prop_llr_gt05_before_pct": 69.7,
+      "overconfident_prop_llr_gt05_after_balanced_pct": 14.1
+    },
+    "CH5_224G_KR_33.6dB_at_Inner_1e-3": {
+      "P01_44dec_88sq_dB": 41.631,
+      "Compact_28dec_0sq_dB": 40.686,
+      "Balanced_36dec_0sq_dB": 40.619,
+      "MaxPerf_64dec_0sq_dB": 40.419,
+      "SOVA_4st_15F_dB": 39.420,
+      "gain_Compact_vs_P01_dB": 0.945,
+      "gain_Balanced_vs_P01_dB": 1.012,
+      "gain_MaxPerf_vs_P01_dB": 1.212
+    },
+    "CH3_112G_KR_32.3dB_at_38.0dB": {
+      "pre_ber_P01_44dec": 0.00373,
+      "pre_ber_MLSD_15F": 0.00377,
+      "pre_ber_Compact_28dec": 0.00319,
+      "pre_ber_Balanced_36dec": 0.00320,
+      "kp4_cer_P01_44dec": 0.0361,
+      "kp4_cer_MLSD_15F": 0.0456,
+      "kp4_cer_Compact_28dec": 0.0143,
+      "kp4_cer_Balanced_36dec": 0.0116,
+      "kp4_cer_improvement_Balanced_vs_P01_x": 3.11,
+      "kp4_cer_improvement_Balanced_vs_MLSD_x": 3.93
+    },
+    "scaling_invariance_W32_vs_W64_Balanced_CH4_38dB": {
+      "W32_G2M3_ovf_pct": 11.22,
+      "W64_G4M3_ovf_pct": 11.22,
+      "W32_G2M3_pre_ber": 0.00455,
+      "W64_G4M3_pre_ber": 0.00455,
+      "W32_G2M3_inner_ber": 0.00219,
+      "W64_G4M3_inner_ber": 0.00219
+    },
+    "total_implementation_loss_PWL_4bFar_5bLLR_dB": "< 0.02"
+  }
+}
