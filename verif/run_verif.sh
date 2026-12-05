@@ -41,8 +41,8 @@ run_target() {
     fi
 }
 
-run_target "sb_dfe_base"     "sb_dfe_base"          "$RTL/sb_dfe_base.sv"          "-GW=32 -GN_FFE=8 -GH_LEN=16"                      "vec_sb_dfe_base.bin"     1
-run_target "sb_dfe_cure_ref" "sb_dfe_cure_ref"      "$RTL/sb_dfe_cure_ref.sv"      "-GW=32 -GN_FFE=8 -GH_LEN=16 -GK_WIN=7"            "vec_sb_dfe_cure_ref.bin" 1
+run_target "sb_dfe_base"     "sb_dfe_base"          "$RTL/sb_dfe_base.sv"          "-GW=32 -GN_FFE=8 -GH_LEN=16 -GHARD_ONLY=0"            "vec_sb_dfe_base.bin"     1
+run_target "sb_dfe_cure_ref" "sb_dfe_cure_ref"      "$RTL/sb_dfe_cure_ref.sv"      "-GW=32 -GN_FFE=8 -GH_LEN=16 -GK_WIN=7 -GHARD_ONLY=0"  "vec_sb_dfe_cure_ref.bin" 1
 run_target "mlsd_sova_ref"   "mlsd_sova_ref"        "$RTL/mlsd_sova_ref.sv"        "-GW=32 -GN_FFE=15 -GH_PRE=8 -GH_POST=8"           "vec_mlsd_sova_ref.bin"   1
 run_target "prop_balanced"   "sb_dfe_soft_proposed" "$RTL/sb_dfe_soft_proposed.sv" "-GW=32 -GN_FFE=8 -GH_LEN=16 -GG=2 -GM_G=3 -GK_WIN=7" "vec_prop_balanced.bin" 1
 run_target "prop_compact"    "sb_dfe_soft_proposed" "$RTL/sb_dfe_soft_proposed.sv" "-GW=32 -GN_FFE=8 -GH_LEN=16 -GG=2 -GM_G=2 -GK_WIN=8" "vec_prop_compact.bin"  1

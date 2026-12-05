@@ -8,15 +8,18 @@
 //     EXACTLY 44 secondary 9-tap decisors at W=32, K_WIN=7 (76 at W=64)
 //   - EXACTLY 88 integer squarers, SHADOW-PIPELINED 1 cycle behind the decisor
 //     chain (faithful to Paper 01 Fig. 4 — zero artificial squarer stall on DFE path!)
-//   - Compile-time static window commit indices (ZERO dynamic write decoders!)
-//   - Zero redundant data-path hold muxes + deadlock-free top-level ICG
+//   - HARD_ONLY = 1 (default for fair Hard PPA synthesis): pure 2b/lane hard
+//     candidate pipes dp_pipe & ds_pipe (ZERO soft-LLR shift registers!)
+//   - HARD_ONLY = 0 (Track-2 Chase evaluation): includes memoryless slicer LLR
+//   - Compile-time static window commit indices + deadlock-free top-level ICG
 //   - Bit-exact match to sim/fixed_point.py :: run_sb_dfe_cure_ref_fx!
 // =============================================================================
 module sb_dfe_cure_ref #(
-    parameter int W     = 32,
-    parameter int N_FFE = 8,
-    parameter int H_LEN = 16,
-    parameter int K_WIN = 7
+    parameter int W         = 32,
+    parameter int N_FFE     = 8,
+    parameter int H_LEN     = 16,
+    parameter int K_WIN     = 7,
+    parameter bit HARD_ONLY = 1'b1
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -110,19 +113,17 @@ module sb_dfe_cure_ref #(
     endfunction
 
     // 3. Pipelined Primary (54 dec) + Secondary Chain (44 dec) + Shadow-Pipelined 88 Squarers
-    //    - Compile-time static hist_valid for primary & secondary (ZERO shared-FF fanout!)
-    //    - Compacted 6-bit (5b LLR + 1b sign) storage per lane (fairly matches SB-DFE Base!)
     logic                 v_pipe      [0:N_STG];
     logic [TOT_PRI*9-1:0] y_pipe      [0:N_STG];
     logic [17:0]          hp_sym      [0:N_STG];
     logic [17:0]          hs_sym      [0:N_STG];
     logic [3:0]           act_rem     [0:N_STG];
 
-    // Active-window candidate outputs (ONLY W lanes x 8b = {sgn[1b], llr[5b], sym[2b]})
+    // Active-window hard candidate outputs (2b/lane each; soft LLR pipes instantiated ONLY when HARD_ONLY==0)
     logic [W*2-1:0]       dp_pipe     [0:N_STG];
+    logic [W*2-1:0]       ds_pipe     [0:N_STG];
     logic [W*5-1:0]       lp_pipe     [0:N_STG];
     logic [W-1:0]         sgp_pipe    [0:N_STG];
-    logic [W*2-1:0]       ds_pipe     [0:N_STG];
     logic [W*5-1:0]       ls_pipe     [0:N_STG];
     logic [W-1:0]         sgs_pipe    [0:N_STG];
 
@@ -148,9 +149,9 @@ module sb_dfe_cure_ref #(
     assign hs_sym[0]      = 18'd0;
     assign act_rem[0]     = 4'd0;
     assign dp_pipe[0]     = '0;
+    assign ds_pipe[0]     = '0;
     assign lp_pipe[0]     = '0;
     assign sgp_pipe[0]    = '0;
-    assign ds_pipe[0]     = '0;
     assign ls_pipe[0]     = '0;
     assign sgs_pipe[0]    = '0;
     assign ep0_r[0]       = 10'sd0;
@@ -219,7 +220,7 @@ module sb_dfe_cure_ref #(
                 .err_out(ep1), .bm_pwl_out(bmp1_u)
             );
 
-            // Secondary decisor 0 (note: WARM_PRE = 10 >= 9 -> secondary history is ALWAYS 9'h1ff!)
+            // Secondary decisor 0 (WARM_PRE = 10 >= 9 -> secondary history is ALWAYS 9'h1ff!)
             logic [17:0]       hs_sym_m;
             logic [3:0]        act_m;
             logic [1:0]        ss0_fin;
@@ -367,11 +368,7 @@ module sb_dfe_cure_ref #(
                     hs_sym[gs+1]    <= 18'd0;
                     act_rem[gs+1]   <= 4'd0;
                     dp_pipe[gs+1]   <= '0;
-                    lp_pipe[gs+1]   <= '0;
-                    sgp_pipe[gs+1]  <= '0;
                     ds_pipe[gs+1]   <= '0;
-                    ls_pipe[gs+1]   <= '0;
-                    sgs_pipe[gs+1]  <= '0;
                     ep0_r[gs+1]     <= 10'sd0;
                     es0_r[gs+1]     <= 10'sd0;
                     det0_r[gs+1]    <= 1'b0;
@@ -389,11 +386,7 @@ module sb_dfe_cure_ref #(
                     hs_sym[gs+1]    <= hs_sym_n;
                     act_rem[gs+1]   <= act_n;
                     dp_pipe[gs+1]   <= dp_pipe[gs];
-                    lp_pipe[gs+1]   <= lp_pipe[gs];
-                    sgp_pipe[gs+1]  <= sgp_pipe[gs];
                     ds_pipe[gs+1]   <= ds_pipe[gs];
-                    ls_pipe[gs+1]   <= ls_pipe[gs];
-                    sgs_pipe[gs+1]  <= sgs_pipe[gs];
                     ep0_r[gs+1]     <= ep0;
                     es0_r[gs+1]     <= es0_use_c;
                     det0_r[gs+1]    <= det0_c;
@@ -406,22 +399,47 @@ module sb_dfe_cure_ref #(
                     com1_en_r[gs+1] <= com1_en_c;
 
                     if (IN_W0) begin
-                        dp_pipe[gs+1][W0_I*2 +: 2]  <= sp0;
-                        lp_pipe[gs+1][W0_I*5 +: 5]  <= (l0p0 <= l1p0) ? l0p0 : l1p0;
-                        sgp_pipe[gs+1][W0_I]        <= (l0p0 <= l1p0) ? 1'b0 : 1'b1;
-                        ds_pipe[gs+1][W0_I*2 +: 2]  <= ss0_fin;
-                        ls_pipe[gs+1][W0_I*5 +: 5]  <= ls0_fin;
-                        sgs_pipe[gs+1][W0_I]        <= sgs0_fin;
+                        dp_pipe[gs+1][W0_I*2 +: 2] <= sp0;
+                        ds_pipe[gs+1][W0_I*2 +: 2] <= ss0_fin;
                     end
                     if (IN_W1) begin
-                        dp_pipe[gs+1][W1_I*2 +: 2]  <= sp1;
-                        lp_pipe[gs+1][W1_I*5 +: 5]  <= (l0p1 <= l1p1) ? l0p1 : l1p1;
-                        sgp_pipe[gs+1][W1_I]        <= (l0p1 <= l1p1) ? 1'b0 : 1'b1;
-                        ds_pipe[gs+1][W1_I*2 +: 2]  <= ss1_fin;
-                        ls_pipe[gs+1][W1_I*5 +: 5]  <= ls1_fin;
-                        sgs_pipe[gs+1][W1_I]        <= sgs1_fin;
+                        dp_pipe[gs+1][W1_I*2 +: 2] <= sp1;
+                        ds_pipe[gs+1][W1_I*2 +: 2] <= ss1_fin;
                     end
                 end
+            end
+
+            if (!HARD_ONLY) begin : gen_soft_pipe
+                always_ff @(posedge clk_g or negedge rst_n) begin
+                    if (!rst_n) begin
+                        lp_pipe[gs+1]  <= '0;
+                        sgp_pipe[gs+1] <= '0;
+                        ls_pipe[gs+1]  <= '0;
+                        sgs_pipe[gs+1] <= '0;
+                    end else begin
+                        lp_pipe[gs+1]  <= lp_pipe[gs];
+                        sgp_pipe[gs+1] <= sgp_pipe[gs];
+                        ls_pipe[gs+1]  <= ls_pipe[gs];
+                        sgs_pipe[gs+1] <= sgs_pipe[gs];
+                        if (IN_W0) begin
+                            lp_pipe[gs+1][W0_I*5 +: 5] <= (l0p0 <= l1p0) ? l0p0 : l1p0;
+                            sgp_pipe[gs+1][W0_I]       <= (l0p0 <= l1p0) ? 1'b0 : 1'b1;
+                            ls_pipe[gs+1][W0_I*5 +: 5] <= ls0_fin;
+                            sgs_pipe[gs+1][W0_I]       <= sgs0_fin;
+                        end
+                        if (IN_W1) begin
+                            lp_pipe[gs+1][W1_I*5 +: 5] <= (l0p1 <= l1p1) ? l0p1 : l1p1;
+                            sgp_pipe[gs+1][W1_I]       <= (l0p1 <= l1p1) ? 1'b0 : 1'b1;
+                            ls_pipe[gs+1][W1_I*5 +: 5] <= ls1_fin;
+                            sgs_pipe[gs+1][W1_I]       <= sgs1_fin;
+                        end
+                    end
+                end
+            end else begin : gen_hard_only
+                assign lp_pipe[gs+1]  = '0;
+                assign sgp_pipe[gs+1] = '0;
+                assign ls_pipe[gs+1]  = '0;
+                assign sgs_pipe[gs+1] = '0;
             end
 
             // 1-Cycle Shadow-Pipelined Squarers (88 total) & 23-bit BM Accumulator
@@ -491,21 +509,36 @@ module sb_dfe_cure_ref #(
         if (!rst_n) begin
             v_dly_fin <= 1'b0;
             dp_fin    <= '0;
-            lp_fin    <= '0;
-            sgp_fin   <= '0;
             ds_fin    <= '0;
-            ls_fin    <= '0;
-            sgs_fin   <= '0;
         end else begin
             v_dly_fin <= v_pipe[N_STG];
             dp_fin    <= dp_pipe[N_STG];
-            lp_fin    <= lp_pipe[N_STG];
-            sgp_fin   <= sgp_pipe[N_STG];
             ds_fin    <= ds_pipe[N_STG];
-            ls_fin    <= ls_pipe[N_STG];
-            sgs_fin   <= sgs_pipe[N_STG];
         end
     end
+
+    generate
+        if (!HARD_ONLY) begin : gen_soft_fin
+            always_ff @(posedge clk_g or negedge rst_n) begin
+                if (!rst_n) begin
+                    lp_fin  <= '0;
+                    sgp_fin <= '0;
+                    ls_fin  <= '0;
+                    sgs_fin <= '0;
+                end else begin
+                    lp_fin  <= lp_pipe[N_STG];
+                    sgp_fin <= sgp_pipe[N_STG];
+                    ls_fin  <= ls_pipe[N_STG];
+                    sgs_fin <= sgs_pipe[N_STG];
+                end
+            end
+        end else begin : gen_hard_fin
+            assign lp_fin  = '0;
+            assign sgp_fin = '0;
+            assign ls_fin  = '0;
+            assign sgs_fin = '0;
+        end
+    endgenerate
 
     // 4. Final Output Selection Register (W active lanes)
     integer j;
@@ -513,21 +546,40 @@ module sb_dfe_cure_ref #(
         if (!rst_n) begin
             valid_out <= 1'b0;
             sym_out   <= '0;
-            llr_out   <= '0;
-            sign_out  <= '0;
         end else begin
             valid_out <= v_dly_fin;
             for (j = 0; j < W; j = j + 1) begin
                 if (sel_pipe[N_STG][PRE_PAD + j]) begin
                     sym_out[j*2 +: 2] <= ds_fin[j*2 +: 2];
-                    llr_out[j*5 +: 5] <= ls_fin[j*5 +: 5];
-                    sign_out[j]       <= sgs_fin[j];
                 end else begin
                     sym_out[j*2 +: 2] <= dp_fin[j*2 +: 2];
-                    llr_out[j*5 +: 5] <= lp_fin[j*5 +: 5];
-                    sign_out[j]       <= sgp_fin[j];
                 end
             end
         end
     end
+
+    generate
+        if (!HARD_ONLY) begin : gen_soft_out
+            integer js;
+            always_ff @(posedge clk_g or negedge rst_n) begin
+                if (!rst_n) begin
+                    llr_out  <= '0;
+                    sign_out <= '0;
+                end else begin
+                    for (js = 0; js < W; js = js + 1) begin
+                        if (sel_pipe[N_STG][PRE_PAD + js]) begin
+                            llr_out[js*5 +: 5] <= ls_fin[js*5 +: 5];
+                            sign_out[js]       <= sgs_fin[js];
+                        end else begin
+                            llr_out[js*5 +: 5] <= lp_fin[js*5 +: 5];
+                            sign_out[js]       <= sgp_fin[js];
+                        end
+                    end
+                end
+            end
+        end else begin : gen_hard_out
+            assign llr_out  = '0;
+            assign sign_out = '0;
+        end
+    endgenerate
 endmodule

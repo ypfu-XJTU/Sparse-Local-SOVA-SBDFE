@@ -141,14 +141,14 @@ module zcu104_serdes_eval_top #(
 
     generate
         if (EQ_ARCH == 0) begin : gen_eq_base
-            sb_dfe_base #(.W(32), .N_FFE(8), .H_LEN(16)) u_eq (
+            sb_dfe_base #(.W(32), .N_FFE(8), .H_LEN(16), .HARD_ONLY(1'b0)) u_eq (
                 .clk(clk), .rst_n(rst_n), .valid_in(eq_in_vld), .x_adc_in(eq_adc_in),
                 .w_ffe_in(cfg_w_ffe), .b_near_in(cfg_b_near), .b_far_in(cfg_b_far),
                 .alpha_sova_in(cfg_alpha_sova), .alpha_th_in(cfg_alpha_th),
                 .valid_out(eq_out_vld), .sym_out(eq_sym_out), .llr_out(eq_llr_out), .sign_out(eq_sgn_out)
             );
         end else if (EQ_ARCH == 1) begin : gen_eq_p01
-            sb_dfe_cure_ref #(.W(32), .N_FFE(8), .H_LEN(16), .K_WIN(7)) u_eq (
+            sb_dfe_cure_ref #(.W(32), .N_FFE(8), .H_LEN(16), .K_WIN(7), .HARD_ONLY(1'b0)) u_eq (
                 .clk(clk), .rst_n(rst_n), .valid_in(eq_in_vld), .x_adc_in(eq_adc_in),
                 .w_ffe_in(cfg_w_ffe), .b_near_in(cfg_b_near), .b_far_in(cfg_b_far),
                 .alpha_sova_in(cfg_alpha_sova), .alpha_th_in(cfg_alpha_th),

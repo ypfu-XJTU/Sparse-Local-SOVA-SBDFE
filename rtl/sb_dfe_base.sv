@@ -3,13 +3,16 @@
 // Bit-exact match to sim/fixed_point.py :: run_sb_dfe_base_fx
 //   - Shared industrial ffe_bank + chip-wide dfe_tap_precomp + 0-mult decisor_9tap
 //   - Register Cut every 2 decisors (24 pipeline stages for h=16, W=32)
-//   - Zero redundant data-path hold muxes (unconditional feed-forward shift!)
-//   - Deadlock-free top-level ICG (`valid_in | pipe_busy | valid_out`)
+//   - HARD_ONLY = 1 (default for fair Hard PPA synthesis): pure 2b/lane hard
+//     output pipeline (ZERO soft-LLR shift registers, matching Bailey JSSC'22)
+//   - HARD_ONLY = 0 (Track-2 Chase verification): includes memoryless slicer LLR
+//   - Zero redundant data-path hold muxes + deadlock-free top-level ICG
 // =============================================================================
 module sb_dfe_base #(
-    parameter int W     = 32,
-    parameter int N_FFE = 8,
-    parameter int H_LEN = 16
+    parameter int W         = 32,
+    parameter int N_FFE     = 8,
+    parameter int H_LEN     = 16,
+    parameter bit HARD_ONLY = 1'b1
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -172,43 +175,53 @@ module sb_dfe_base #(
                     hsym_pipe[gs+1] <= 18'd0;
                     y_pipe[gs+1]    <= '0;
                     sym_pipe[gs+1]  <= '0;
-                    llr_pipe[gs+1]  <= '0;
-                    sgn_pipe[gs+1]  <= '0;
                 end else begin
                     v_pipe[gs+1]    <= v_pipe[gs];
                     hsym_pipe[gs+1] <= {hsym_mid[15:0], s1};
                     y_pipe[gs+1]    <= y_pipe[gs];
                     sym_pipe[gs+1]  <= sym_pipe[gs];
-                    llr_pipe[gs+1]  <= llr_pipe[gs];
-                    sgn_pipe[gs+1]  <= sgn_pipe[gs];
+                    if (IDX0 >= H_LEN) sym_pipe[gs+1][OUT0*2 +: 2] <= s0;
+                    if (IDX1 >= H_LEN) sym_pipe[gs+1][OUT1*2 +: 2] <= s1;
+                end
+            end
 
-                    if (IDX0 >= H_LEN) begin
-                        sym_pipe[gs+1][OUT0*2 +: 2] <= s0;
-                        if (l0_0 <= l1_0) begin
-                            llr_pipe[gs+1][OUT0*5 +: 5] <= l0_0;
-                            sgn_pipe[gs+1][OUT0]        <= 1'b0;
-                        end else begin
-                            llr_pipe[gs+1][OUT0*5 +: 5] <= l1_0;
-                            sgn_pipe[gs+1][OUT0]        <= 1'b1;
+            if (!HARD_ONLY) begin : gen_soft_pipe
+                always_ff @(posedge clk_g or negedge rst_n) begin
+                    if (!rst_n) begin
+                        llr_pipe[gs+1] <= '0;
+                        sgn_pipe[gs+1] <= '0;
+                    end else begin
+                        llr_pipe[gs+1] <= llr_pipe[gs];
+                        sgn_pipe[gs+1] <= sgn_pipe[gs];
+                        if (IDX0 >= H_LEN) begin
+                            if (l0_0 <= l1_0) begin
+                                llr_pipe[gs+1][OUT0*5 +: 5] <= l0_0;
+                                sgn_pipe[gs+1][OUT0]        <= 1'b0;
+                            end else begin
+                                llr_pipe[gs+1][OUT0*5 +: 5] <= l1_0;
+                                sgn_pipe[gs+1][OUT0]        <= 1'b1;
+                            end
                         end
-                    end
-                    if (IDX1 >= H_LEN) begin
-                        sym_pipe[gs+1][OUT1*2 +: 2] <= s1;
-                        if (l0_1 <= l1_1) begin
-                            llr_pipe[gs+1][OUT1*5 +: 5] <= l0_1;
-                            sgn_pipe[gs+1][OUT1]        <= 1'b0;
-                        end else begin
-                            llr_pipe[gs+1][OUT1*5 +: 5] <= l1_1;
-                            sgn_pipe[gs+1][OUT1]        <= 1'b1;
+                        if (IDX1 >= H_LEN) begin
+                            if (l0_1 <= l1_1) begin
+                                llr_pipe[gs+1][OUT1*5 +: 5] <= l0_1;
+                                sgn_pipe[gs+1][OUT1]        <= 1'b0;
+                            end else begin
+                                llr_pipe[gs+1][OUT1*5 +: 5] <= l1_1;
+                                sgn_pipe[gs+1][OUT1]        <= 1'b1;
+                            end
                         end
                     end
                 end
+            end else begin : gen_hard_only
+                assign llr_pipe[gs+1] = '0;
+                assign sgn_pipe[gs+1] = '0;
             end
         end
     endgenerate
 
     assign valid_out = v_pipe[N_STG];
     assign sym_out   = sym_pipe[N_STG];
-    assign llr_out   = llr_pipe[N_STG];
-    assign sign_out  = sgn_pipe[N_STG];
+    assign llr_out   = HARD_ONLY ? '0 : llr_pipe[N_STG];
+    assign sign_out  = HARD_ONLY ? '0 : sgn_pipe[N_STG];
 endmodule

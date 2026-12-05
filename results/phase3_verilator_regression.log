@@ -1,8 +1,8 @@
 
---- Building & Verifying sb_dfe_base (sb_dfe_base -GW=32 -GN_FFE=8 -GH_LEN=16) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+--- Building & Verifying sb_dfe_base (sb_dfe_base -GW=32 -GN_FFE=8 -GH_LEN=16 -GHARD_ONLY=0) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
 [VERILATOR] verif/vectors/vec_sb_dfe_base.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
 
---- Building & Verifying sb_dfe_cure_ref (sb_dfe_cure_ref -GW=32 -GN_FFE=8 -GH_LEN=16 -GK_WIN=7) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
+--- Building & Verifying sb_dfe_cure_ref (sb_dfe_cure_ref -GW=32 -GN_FFE=8 -GH_LEN=16 -GK_WIN=7 -GHARD_ONLY=0) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
 [VERILATOR] verif/vectors/vec_sb_dfe_cure_ref.bin | W=32 N_FFE= 8 | checked= 102208 syms | sym_err=0 llr_err=0 sgn_err=0 | PASS (0 MISMATCH!)
 
 --- Building & Verifying mlsd_sova_ref (mlsd_sova_ref -GW=32 -GN_FFE=15 -GH_PRE=8 -GH_POST=8) [REAL -DSIM_ICG LATCH CLOCK GATING + 55-CYC DRAIN] ---
