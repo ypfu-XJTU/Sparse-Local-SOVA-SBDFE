@@ -168,18 +168,28 @@ def main():
     prof4 = get_channel_profile("CH4_DJ_KR200G_31dB", use_ctle=True, colored_noise=True)
     tx_syms = np.random.default_rng(202644).integers(0, 4, size=131072, dtype=np.int8)
 
-    # Operating Point A: Nominal Post-KP4 target BER < 1e-12 operating point (CH4 @ 41.2 dB -> ~3.5% lane activation!)
+    # Operating Point A: Nominal Post-KP4 operating point with +1.9 dB margin (CH4 @ 41.2 dB -> ~3.7% lane act)
     nom_cfg = export_hex_stim("nom", 41.2, prof4, tx_syms)
-    # Operating Point B: High-Activation Stress Point (CH4 @ 37.0 dB -> ~15.0% lane activation!)
+    # Operating Point B: True CH4 RS-KP4 <1e-15 Cliff (CH4 @ 39.3 dB -> inner Chase BER = 2.4e-4)
+    cliff_cfg = export_hex_stim("cliff39p3", 39.3, prof4, tx_syms)
+    # Operating Point C: High-Activation Stress Point (CH4 @ 37.0 dB -> ~15.8% lane activation)
     stress_cfg = export_hex_stim("stress15", 37.0, prof4, tx_syms)
 
-    out = {"nominal_41p2dB_3pct_act": nom_cfg, "stress_37p0dB_15pct_act": stress_cfg}
+    out = {
+        "nominal_41p2dB_3pct_act": nom_cfg,
+        "cliff_39p3dB_kp4_cliff": cliff_cfg,
+        "stress_37p0dB_15pct_act": stress_cfg,
+    }
     with open(f"{DC_DIR}/saif_operating_points.json", "w") as f:
         json.dump(out, f, indent=2)
     with open(f"{RES_DIR}/phase4_icg_activity_audit.json", "w") as f:
         json.dump(out, f, indent=2)
 
-    for lbl, c in [("Nominal Post-FEC Target (41.2 dB, ~3.5% Act)", nom_cfg), ("High-Act Stress (37.0 dB, ~15% Act)", stress_cfg)]:
+    for lbl, c in [
+        ("Nominal +1.9dB Margin (41.2 dB)", nom_cfg),
+        ("True CH4 KP4 Cliff (39.3 dB)", cliff_cfg),
+        ("High-Act Stress (37.0 dB)", stress_cfg),
+    ]:
         b = c["icg_audit"]["Balanced_36d"]
         cp = c["icg_audit"]["Compact_28d"]
         print(f"=== {lbl} ===")

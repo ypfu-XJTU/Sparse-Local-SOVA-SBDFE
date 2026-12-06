@@ -38,6 +38,45 @@
       }
     }
   },
+  "cliff_39p3dB_kp4_cliff": {
+    "snr_db": 39.3,
+    "w8_hex": "fabe5fc42d153cb047fd",
+    "w6_hex": "f63ea0cc52f340e",
+    "w15_hex": "3feffc00ffbfdffffbfe802f903d137ce047fd",
+    "b_near_hex": "df9fd2d",
+    "b_far_hex": "0000f",
+    "alpha_sova": 50,
+    "icg_audit": {
+      "Compact_28d": {
+        "lane_act_rate": 0.08226776123046875,
+        "eng_slot_util": 0.53753662109375,
+        "subgrp_ovf_rate": 0.1534423828125,
+        "eng_clk_active_ratio": 0.9528374233128835,
+        "eng_clk_gated_off_pct": 4.716257668711654
+      },
+      "Balanced_36d": {
+        "lane_act_rate": 0.08226776123046875,
+        "eng_slot_util": 0.4095052083333333,
+        "subgrp_ovf_rate": 0.0565185546875,
+        "eng_clk_active_ratio": 0.7949897750511248,
+        "eng_clk_gated_off_pct": 20.501022494887522
+      },
+      "MaxPerf_64d": {
+        "lane_act_rate": 0.08226776123046875,
+        "eng_slot_util": 0.321258544921875,
+        "subgrp_ovf_rate": 0.0185546875,
+        "eng_clk_active_ratio": 0.691717791411043,
+        "eng_clk_gated_off_pct": 30.828220858895705
+      },
+      "Balanced_W64": {
+        "lane_act_rate": 0.0821685791015625,
+        "eng_slot_util": 0.4093017578125,
+        "subgrp_ovf_rate": 0.05615234375,
+        "eng_clk_active_ratio": 0.7981023830538394,
+        "eng_clk_gated_off_pct": 20.18976169461606
+      }
+    }
+  },
   "stress_37p0dB_15pct_act": {
     "snr_db": 37.0,
     "w8_hex": "fd3eefb3f40ac54f380d",

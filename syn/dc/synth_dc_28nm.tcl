@@ -154,12 +154,25 @@ if {[info exists ::env(SAIF_NOM)] && $::env(SAIF_NOM) ne "" && [file exists $::e
     report_power > ./rpt_${TOP_MOD}_power_vectorless.txt
 }
 
+if {[info exists ::env(SAIF_CLIFF)] && $::env(SAIF_CLIFF) ne "" && [file exists $::env(SAIF_CLIFF)]} {
+    set ok_clf [read_saif -auto_map_names -input $::env(SAIF_CLIFF) -instance tb_top/dut -verbose]
+    if {!$ok_clf} {
+        puts "ERROR: read_saif failed on SAIF_CLIFF ($::env(SAIF_CLIFF)) for instance tb_top/dut!"
+        exit 1
+    }
+    report_saif -hier > ./rpt_${TOP_MOD}_saif_cliff_coverage.txt
+    report_power > ./rpt_${TOP_MOD}_power_cliff39p3.txt
+    report_power -hierarchy > ./rpt_${TOP_MOD}_power_cliff39p3_hier.txt
+    reset_switching_activity
+}
+
 if {[info exists ::env(SAIF_STRESS)] && $::env(SAIF_STRESS) ne "" && [file exists $::env(SAIF_STRESS)]} {
     set ok_str [read_saif -auto_map_names -input $::env(SAIF_STRESS) -instance tb_top/dut -verbose]
     if {!$ok_str} {
         puts "ERROR: read_saif failed on SAIF_STRESS ($::env(SAIF_STRESS)) for instance tb_top/dut!"
         exit 1
     }
+    report_saif -hier > ./rpt_${TOP_MOD}_saif_stress_coverage.txt
     report_power > ./rpt_${TOP_MOD}_power_stress15pct.txt
     report_power -hierarchy > ./rpt_${TOP_MOD}_power_stress15pct_hier.txt
 }

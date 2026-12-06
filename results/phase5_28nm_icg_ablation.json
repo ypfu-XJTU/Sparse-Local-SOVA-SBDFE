@@ -1,0 +1,254 @@
+{
+  "nand2_um2": 0.294,
+  "configs": {
+    "prop_bal_8f_icg1": {
+      "label": "Balanced* (8F, Stage-3 ICG=1)",
+      "area": {
+        "total_um2": 144135.754123,
+        "comb_um2": 94267.376405,
+        "seq_um2": 49868.377718,
+        "ffe_um2": 35928.1722,
+        "core_um2": 108207.58192299999
+      },
+      "area_mm2": 0.144135754123,
+      "area_kge": 490.25766708503403,
+      "core_mm2": 0.10820758192299999,
+      "timing": {
+        "wns_ns": 0.0,
+        "status": "MET"
+      },
+      "power": {
+        "nom": {
+          "total_mw": 203.619,
+          "dyn_mw": 202.6698,
+          "leak_mw": 0.9543806,
+          "clk_int_mw": 91.0531,
+          "clk_sw_mw": 1.773,
+          "clk_tot_mw": 1.8037,
+          "reg_tot_mw": 124.8958,
+          "comb_tot_mw": 76.9195,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 3.6360535714285716
+        },
+        "cliff39p3": {
+          "total_mw": 244.1831,
+          "dyn_mw": 243.224,
+          "leak_mw": 0.9666697000000001,
+          "clk_int_mw": 95.5203,
+          "clk_sw_mw": 2.4073,
+          "clk_tot_mw": 2.4434,
+          "reg_tot_mw": 137.3419,
+          "comb_tot_mw": 104.3978,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 4.3604125
+        },
+        "stress15pct": {
+          "total_mw": 253.6207,
+          "dyn_mw": 252.6624,
+          "leak_mw": 0.9658268000000001,
+          "clk_int_mw": 97.2701,
+          "clk_sw_mw": 2.6378,
+          "clk_tot_mw": 2.6764,
+          "reg_tot_mw": 141.5693,
+          "comb_tot_mw": 109.375,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 4.528941071428571
+        }
+      }
+    },
+    "prop_bal_8f_icg0": {
+      "label": "Balanced* (8F, Stage-3 ICG=0)",
+      "area": {
+        "total_um2": 144246.886118,
+        "comb_um2": 94404.2824,
+        "seq_um2": 49842.603718,
+        "ffe_um2": 35939.6382,
+        "core_um2": 108307.247918
+      },
+      "area_mm2": 0.144246886118,
+      "area_kge": 490.6356670680272,
+      "core_mm2": 0.10830724791799999,
+      "timing": {
+        "wns_ns": 0.0,
+        "status": "MET"
+      },
+      "power": {
+        "nom": {
+          "total_mw": 215.7917,
+          "dyn_mw": 214.843,
+          "leak_mw": 0.9537624,
+          "clk_int_mw": 96.1113,
+          "clk_sw_mw": 1.0989,
+          "clk_tot_mw": 1.1222,
+          "reg_tot_mw": 132.7042,
+          "comb_tot_mw": 81.9654,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 3.8534232142857143
+        },
+        "cliff39p3": {
+          "total_mw": 249.7747,
+          "dyn_mw": 248.8177,
+          "leak_mw": 0.9669936,
+          "clk_int_mw": 97.3808,
+          "clk_sw_mw": 1.3369,
+          "clk_tot_mw": 1.3643,
+          "reg_tot_mw": 140.7233,
+          "comb_tot_mw": 107.6871,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 4.4602625
+        },
+        "stress15pct": {
+          "total_mw": 252.9624,
+          "dyn_mw": 252.0044,
+          "leak_mw": 0.9666247,
+          "clk_int_mw": 97.3671,
+          "clk_sw_mw": 1.3453,
+          "clk_tot_mw": 1.3741,
+          "reg_tot_mw": 141.7936,
+          "comb_tot_mw": 109.7948,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 4.517185714285715
+        }
+      }
+    },
+    "cure_p01_8f_cliff": {
+      "label": "CURE [7] (8F, HARD_ONLY=1)",
+      "area": {
+        "total_um2": 109064.298179,
+        "comb_um2": 83969.438333,
+        "seq_um2": 25094.859846,
+        "ffe_um2": 35944.1462,
+        "core_um2": 73120.151979
+      },
+      "area_mm2": 0.109064298179,
+      "area_kge": 370.9670006088436,
+      "core_mm2": 0.073120151979,
+      "timing": {
+        "wns_ns": 0.0,
+        "status": "MET"
+      },
+      "power": {
+        "nom": {
+          "total_mw": 152.6487,
+          "dyn_mw": 151.886,
+          "leak_mw": 0.7664971,
+          "clk_int_mw": 49.5391,
+          "clk_sw_mw": 1.0978,
+          "clk_tot_mw": 1.1107,
+          "reg_tot_mw": 71.4079,
+          "comb_tot_mw": 80.1302,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 2.7258696428571425
+        },
+        "cliff39p3": {
+          "total_mw": 176.446,
+          "dyn_mw": 175.6827,
+          "leak_mw": 0.7705125,
+          "clk_int_mw": 49.451,
+          "clk_sw_mw": 1.0978,
+          "clk_tot_mw": 1.1107,
+          "reg_tot_mw": 74.9306,
+          "comb_tot_mw": 100.4047,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 3.1508214285714287
+        },
+        "stress15pct": {
+          "total_mw": 179.6839,
+          "dyn_mw": 178.9216,
+          "leak_mw": 0.7687023000000001,
+          "clk_int_mw": 49.4291,
+          "clk_sw_mw": 1.0978,
+          "clk_tot_mw": 1.1107,
+          "reg_tot_mw": 75.2411,
+          "comb_tot_mw": 103.3321,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 3.208641071428571
+        }
+      }
+    },
+    "sb_dfe_base_8f_cliff": {
+      "label": "SB-DFE Base [6] (8F, HARD_ONLY=1)",
+      "area": {
+        "total_um2": 62107.696192,
+        "comb_um2": 46347.532288,
+        "seq_um2": 15760.163903,
+        "ffe_um2": 35963.0602,
+        "core_um2": 26144.635992000003
+      },
+      "area_mm2": 0.062107696192,
+      "area_kge": 211.2506673197279,
+      "core_mm2": 0.026144635992000002,
+      "timing": {
+        "wns_ns": 0.0,
+        "status": "MET"
+      },
+      "power": {
+        "nom": {
+          "total_mw": 102.6303,
+          "dyn_mw": 102.2157,
+          "leak_mw": 0.41502490000000003,
+          "clk_int_mw": 30.9618,
+          "clk_sw_mw": 0.9629,
+          "clk_tot_mw": 0.9758,
+          "reg_tot_mw": 46.5744,
+          "comb_tot_mw": 55.0801,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 1.8326839285714287
+        },
+        "cliff39p3": {
+          "total_mw": 114.6049,
+          "dyn_mw": 114.1869,
+          "leak_mw": 0.4169431,
+          "clk_int_mw": 30.9409,
+          "clk_sw_mw": 0.9629,
+          "clk_tot_mw": 0.9758,
+          "reg_tot_mw": 47.8227,
+          "comb_tot_mw": 65.8064,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 2.0465160714285715
+        },
+        "stress15pct": {
+          "total_mw": 112.9074,
+          "dyn_mw": 112.4918,
+          "leak_mw": 0.415114,
+          "clk_int_mw": 30.9598,
+          "clk_sw_mw": 0.9629,
+          "clk_tot_mw": 0.9758,
+          "reg_tot_mw": 47.5941,
+          "comb_tot_mw": 64.3374,
+          "saif_net_cov_pct": null,
+          "eff_pjb_56g": 2.0162035714285715
+        }
+      }
+    }
+  },
+  "icg_ablation_delta": {
+    "nom": {
+      "icg0_mw": 215.7917,
+      "icg1_mw": 203.619,
+      "delta_mw": -12.172699999999992,
+      "delta_pct": -5.640949118988353,
+      "delta_clk_int_mw": -5.058199999999999,
+      "delta_reg_tot_mw": -7.808399999999992,
+      "delta_comb_tot_mw": -5.045900000000003
+    },
+    "cliff39p3": {
+      "icg0_mw": 249.7747,
+      "icg1_mw": 244.1831,
+      "delta_mw": -5.5916,
+      "delta_pct": -2.238657478119281,
+      "delta_clk_int_mw": -1.8604999999999876,
+      "delta_reg_tot_mw": -3.381399999999985,
+      "delta_comb_tot_mw": -3.2892999999999972
+    },
+    "stress15pct": {
+      "icg0_mw": 252.9624,
+      "icg1_mw": 253.6207,
+      "delta_mw": 0.658299999999997,
+      "delta_pct": 0.26023630389338376,
+      "delta_clk_int_mw": -0.0969999999999942,
+      "delta_reg_tot_mw": -0.2242999999999995,
+      "delta_comb_tot_mw": -0.41979999999999507
+    }
+  }
+}

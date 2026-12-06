@@ -10,6 +10,7 @@ This directory contains the turnkey **Synopsys Design Compiler (`dc_shell`)**, *
 - `gen_saif_vcs.sh` & `tb_saif_dump.sv` — Generates full-rate switching-activity `.saif` files (`tb_top/dut`) at both Nominal (`41.2 dB`, `~3.7%` trigger rate) and Stress (`37.0 dB`, `~15.8%` trigger rate) operating points across all 10 configurations.
 - `gen_saif_stim.py`, `saif_operating_points.json`, & `stim/*.hex` — Pre-generated ADC stimulus vectors and quantized equalizer coefficients for reproducible Dual-SAIF evaluation.
 - `run_all_28nm_dc.sh` — Turnkey batch runner supporting single-core smoke checks (`SMOKE_ONE=1`) and sequential/parallel 10-configuration Table II runs.
+- `run_icg_ablation_28nm.sh` & `parse_icg_ablation.py` — Non-destructive 3-operating-point (`Nom 41.2 dB` / `True CH4 KP4 Cliff 39.3 dB` / `Stress 37.0 dB`) causal Stage-3 ICG ablation (`USE_STAGE3_ICG=1` vs. `USE_STAGE3_ICG=0`) plus pure-hard `Base`/`CURE` cliff evaluation.
 - `parse_dc_table2.py` — Parses generated `reports_28nm/*.txt` reports into JSON, Markdown, and LaTeX macro tables.
 
 ## Usage
@@ -39,6 +40,15 @@ nohup env MAX_CORES=16 WAVE_PAR=0 \
 ```
 
 If SAIF files were already generated under `saif_out/`, pass `SKIP_SAIF=1` to reuse them directly.
+
+### 3. Causal Stage-3 ICG Ablation & 39.3-dB KP4 Cliff Run
+
+```bash
+cd syn/dc
+nohup env MAX_CORES=16 WAVE_PAR=1 \
+  TARGET_DB="/path/to/28nm_stdcell_tt.db" \
+  bash run_icg_ablation_28nm.sh > run_icg.log 2>&1 &
+```
 
 ## Key Methodology Guardrails Built Into `synth_dc_28nm.tcl`
 

@@ -24,7 +24,8 @@ module sb_dfe_soft_proposed #(
     parameter int H_LEN = 16,
     parameter int G     = 2,
     parameter int M_G   = 3,
-    parameter int K_WIN = 7
+    parameter int K_WIN = 7,
+    parameter bit USE_STAGE3_ICG = 1'b1
 ) (
     input  logic                    clk,
     input  logic                    rst_n,
@@ -431,16 +432,21 @@ module sb_dfe_soft_proposed #(
                 end
 
                 // Per-engine fine-grained PARALLEL ICG (single ICG level from root `clk` -> zero CTS skew vs `clk_g`!)
+                // Controlled by `USE_STAGE3_ICG` (default 1'b1) to support iso-stimulus 28nm ICG ablation.
                 logic                   ev_p    [0:N_SEC_STG];
                 logic [N_SEC_STG:0]     ev_p_bus;
                 logic                   clk_eng;
                 assign ev_p_bus[0] = ev_p[0];
-                icg_cell u_eng_icg (
-                    .clk_in  (clk),
-                    .en      ((ev_0 | (|ev_p_bus)) & pipe_busy),
-                    .test_en (1'b0),
-                    .clk_out (clk_eng)
-                );
+                if (USE_STAGE3_ICG) begin : gen_eng_icg
+                    icg_cell u_eng_icg (
+                        .clk_in  (clk),
+                        .en      ((ev_0 | (|ev_p_bus)) & pipe_busy),
+                        .test_en (1'b0),
+                        .clk_out (clk_eng)
+                    );
+                end else begin : gen_no_eng_icg
+                    assign clk_eng = clk_g;
+                end
 
                 logic [6:0]             sl_p    [0:N_SEC_STG];
                 logic [17:0]            hs_p    [0:N_SEC_STG];

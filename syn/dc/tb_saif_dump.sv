@@ -13,7 +13,9 @@ module tb_top #(
     parameter int H_LEN = 16,
     parameter int G     = 2,
     parameter int M_G   = 3,
-    parameter int K_WIN = 7
+    parameter int K_WIN = 7,
+    parameter bit USE_STAGE3_ICG = 1'b1,
+    parameter bit HARD_ONLY      = 1'b1
 );
     localparam int CLK_HALF_PS = 571; // ~875.6 MHz (1142 ps period)
 
@@ -38,7 +40,7 @@ module tb_top #(
     // Direct top-level instantiation `tb_top.dut` (strictly `tb_top/dut` in VCD & SAIF!)
 `ifdef ARCH_BASE
     localparam int DEFAULT_ATH = 15;
-    sb_dfe_base #(.W(W), .N_FFE(N_FFE), .H_LEN(H_LEN)) dut (
+    sb_dfe_base #(.W(W), .N_FFE(N_FFE), .H_LEN(H_LEN), .HARD_ONLY(HARD_ONLY)) dut (
         .clk(clk), .rst_n(rst_n), .valid_in(valid_in), .x_adc_in(x_adc_in),
         .w_ffe_in(w_ffe_in), .b_near_in(b_near_in), .b_far_in(b_far_in),
         .alpha_sova_in(alpha_sova_in), .alpha_th_in(alpha_th_in),
@@ -46,7 +48,7 @@ module tb_top #(
     );
 `elsif ARCH_P01
     localparam int DEFAULT_ATH = 8;
-    sb_dfe_cure_ref #(.W(W), .N_FFE(N_FFE), .H_LEN(H_LEN), .K_WIN(K_WIN)) dut (
+    sb_dfe_cure_ref #(.W(W), .N_FFE(N_FFE), .H_LEN(H_LEN), .K_WIN(K_WIN), .HARD_ONLY(HARD_ONLY)) dut (
         .clk(clk), .rst_n(rst_n), .valid_in(valid_in), .x_adc_in(x_adc_in),
         .w_ffe_in(w_ffe_in), .b_near_in(b_near_in), .b_far_in(b_far_in),
         .alpha_sova_in(alpha_sova_in), .alpha_th_in(alpha_th_in),
@@ -62,7 +64,10 @@ module tb_top #(
     );
 `else
     localparam int DEFAULT_ATH = 15;
-    sb_dfe_soft_proposed #(.W(W), .N_FFE(N_FFE), .H_LEN(H_LEN), .G(G), .M_G(M_G), .K_WIN(K_WIN)) dut (
+    sb_dfe_soft_proposed #(
+        .W(W), .N_FFE(N_FFE), .H_LEN(H_LEN), .G(G), .M_G(M_G), .K_WIN(K_WIN),
+        .USE_STAGE3_ICG(USE_STAGE3_ICG)
+    ) dut (
         .clk(clk), .rst_n(rst_n), .valid_in(valid_in), .x_adc_in(x_adc_in),
         .w_ffe_in(w_ffe_in), .b_near_in(b_near_in), .b_far_in(b_far_in),
         .alpha_sova_in(alpha_sova_in), .alpha_th_in(alpha_th_in),
