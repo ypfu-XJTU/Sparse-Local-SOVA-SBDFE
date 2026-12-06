@@ -9,14 +9,14 @@ New-Item -ItemType Directory -Force -Path $RptDir | Out-Null
 New-Item -ItemType Directory -Force -Path $WorkBase | Out-Null
 
 $JobsList = @(
-    @{ Tag="sb_dfe_base_8f";  Top="sb_dfe_base";          Sv="sb_dfe_base.sv";          Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16" },
-    @{ Tag="cure_p01_8f";     Top="sb_dfe_cure_ref";      Sv="sb_dfe_cure_ref.sv";      Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic K_WIN=7" },
+    @{ Tag="sb_dfe_base_8f";  Top="sb_dfe_base";          Sv="sb_dfe_base.sv";          Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic HARD_ONLY=1" },
+    @{ Tag="cure_p01_8f";     Top="sb_dfe_cure_ref";      Sv="sb_dfe_cure_ref.sv";      Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic K_WIN=7 -generic HARD_ONLY=1" },
     @{ Tag="prop_compact_8f"; Top="sb_dfe_soft_proposed"; Sv="sb_dfe_soft_proposed.sv"; Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic G=2 -generic M_G=2 -generic K_WIN=8" },
     @{ Tag="prop_bal_8f";     Top="sb_dfe_soft_proposed"; Sv="sb_dfe_soft_proposed.sv"; Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic G=2 -generic M_G=3 -generic K_WIN=7" },
     @{ Tag="prop_maxperf_8f"; Top="sb_dfe_soft_proposed"; Sv="sb_dfe_soft_proposed.sv"; Gen="-generic W=32 -generic N_FFE=8 -generic H_LEN=16 -generic G=2 -generic M_G=4 -generic K_WIN=9" },
     @{ Tag="mlsd_sova_15f";   Top="mlsd_sova_ref";        Sv="mlsd_sova_ref.sv";        Gen="-generic W=32 -generic N_FFE=15 -generic H_PRE=8 -generic H_POST=8" },
-    @{ Tag="sb_dfe_base_6f";  Top="sb_dfe_base";          Sv="sb_dfe_base.sv";          Gen="-generic W=32 -generic N_FFE=6 -generic H_LEN=16" },
-    @{ Tag="cure_p01_6f";     Top="sb_dfe_cure_ref";      Sv="sb_dfe_cure_ref.sv";      Gen="-generic W=32 -generic N_FFE=6 -generic H_LEN=16 -generic K_WIN=7" },
+    @{ Tag="sb_dfe_base_6f";  Top="sb_dfe_base";          Sv="sb_dfe_base.sv";          Gen="-generic W=32 -generic N_FFE=6 -generic H_LEN=16 -generic HARD_ONLY=1" },
+    @{ Tag="cure_p01_6f";     Top="sb_dfe_cure_ref";      Sv="sb_dfe_cure_ref.sv";      Gen="-generic W=32 -generic N_FFE=6 -generic H_LEN=16 -generic K_WIN=7 -generic HARD_ONLY=1" },
     @{ Tag="prop_bal_6f";     Top="sb_dfe_soft_proposed"; Sv="sb_dfe_soft_proposed.sv"; Gen="-generic W=32 -generic N_FFE=6 -generic H_LEN=16 -generic G=2 -generic M_G=3 -generic K_WIN=7" },
     @{ Tag="prop_bal_w64_8f"; Top="sb_dfe_soft_proposed"; Sv="sb_dfe_soft_proposed.sv"; Gen="-generic W=64 -generic N_FFE=8 -generic H_LEN=16 -generic G=4 -generic M_G=3 -generic K_WIN=7" }
 )

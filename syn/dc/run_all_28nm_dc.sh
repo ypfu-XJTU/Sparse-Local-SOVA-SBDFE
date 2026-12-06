@@ -108,8 +108,8 @@ fi
 
 if [ "${WAVE_PAR:-0}" = "1" ]; then
     echo "[WAVE 1/3] Launching 4 parallel DC sessions ..."
-    run_cfg "sb_dfe_base_8f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=8,H_LEN=16" &
-    run_cfg "cure_p01_8f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=8,H_LEN=16,K_WIN=7" &
+    run_cfg "sb_dfe_base_8f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=8,H_LEN=16,HARD_ONLY=1" &
+    run_cfg "cure_p01_8f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=8,H_LEN=16,K_WIN=7,HARD_ONLY=1" &
     run_cfg "prop_compact_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=2,K_WIN=8" &
     run_cfg "prop_bal_8f"     "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=3,K_WIN=7" &
     wait
@@ -117,24 +117,24 @@ if [ "${WAVE_PAR:-0}" = "1" ]; then
     echo "[WAVE 2/3] Launching 3 parallel DC sessions ..."
     run_cfg "prop_maxperf_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=4,K_WIN=9" &
     run_cfg "mlsd_sova_15f"   "mlsd_sova_ref"        "mlsd_sova_ref.sv"        "W=32,N_FFE=15,H_PRE=8,H_POST=8" &
-    run_cfg "sb_dfe_base_6f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=6,H_LEN=16" &
+    run_cfg "sb_dfe_base_6f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=6,H_LEN=16,HARD_ONLY=1" &
     wait
 
     echo "[WAVE 3/3] Launching 3 parallel DC sessions ..."
-    run_cfg "cure_p01_6f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=6,H_LEN=16,K_WIN=7" &
+    run_cfg "cure_p01_6f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=6,H_LEN=16,K_WIN=7,HARD_ONLY=1" &
     run_cfg "prop_bal_6f"     "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=6,H_LEN=16,G=2,M_G=3,K_WIN=7" &
     run_cfg "prop_bal_w64_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=64,N_FFE=8,H_LEN=16,G=4,M_G=3,K_WIN=7" &
     wait
 else
     # Sequential fallback
-    run_cfg "sb_dfe_base_8f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=8,H_LEN=16"
-    run_cfg "cure_p01_8f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=8,H_LEN=16,K_WIN=7"
+    run_cfg "sb_dfe_base_8f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=8,H_LEN=16,HARD_ONLY=1"
+    run_cfg "cure_p01_8f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=8,H_LEN=16,K_WIN=7,HARD_ONLY=1"
     run_cfg "prop_compact_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=2,K_WIN=8"
     run_cfg "prop_bal_8f"     "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=3,K_WIN=7"
     run_cfg "prop_maxperf_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=8,H_LEN=16,G=2,M_G=4,K_WIN=9"
     run_cfg "mlsd_sova_15f"   "mlsd_sova_ref"        "mlsd_sova_ref.sv"        "W=32,N_FFE=15,H_PRE=8,H_POST=8"
-    run_cfg "sb_dfe_base_6f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=6,H_LEN=16"
-    run_cfg "cure_p01_6f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=6,H_LEN=16,K_WIN=7"
+    run_cfg "sb_dfe_base_6f"  "sb_dfe_base"          "sb_dfe_base.sv"          "W=32,N_FFE=6,H_LEN=16,HARD_ONLY=1"
+    run_cfg "cure_p01_6f"     "sb_dfe_cure_ref"      "sb_dfe_cure_ref.sv"      "W=32,N_FFE=6,H_LEN=16,K_WIN=7,HARD_ONLY=1"
     run_cfg "prop_bal_6f"     "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=32,N_FFE=6,H_LEN=16,G=2,M_G=3,K_WIN=7"
     run_cfg "prop_bal_w64_8f" "sb_dfe_soft_proposed" "sb_dfe_soft_proposed.sv" "W=64,N_FFE=8,H_LEN=16,G=4,M_G=3,K_WIN=7"
 fi
