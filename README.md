@@ -11,7 +11,7 @@ Official open-source RTL, dual-track IEEE 802.3ck/dj simulation suite, bit-true 
 > **Yunpeng Fu**<sup>1</sup>, **Zhan Qu**<sup>2</sup>, **Junzhe Liang**<sup>1,3,*</sup>, and **Feng Liang**<sup>1,*</sup>  
 > <sup>1</sup>*School of Microelectronics, Xi'an Jiaotong University, Xi'an 710049, China*  
 > <sup>2</sup>*School of Electronic Engineering (School of Integrated Circuits), Xi'an University of Posts and Telecommunications, Xi'an 710121, China*  
-> <sup>3</sup>*Department of Computing, The Hong Kong Polytechnic University, Hong Kong, China*  
+> <sup>3</sup>*Department of Computing, the Hong Kong Polytechnic University, Hong Kong, China*  
 > Target Venue: *IEEE Transactions on Circuits and Systems II: Express Briefs (TCAS-II)*  
 > <sup>*</sup>Corresponding Authors: Junzhe Liang (`jla813@stu.xjtu.edu.cn`), Feng Liang (`fengliang@xjtu.edu.cn`)  
 > Supplementary Engineering Notes & Extended Ablations: [`docs/SUPPLEMENTARY_DETAILS.md`](docs/SUPPLEMENTARY_DETAILS.md)
