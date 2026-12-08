@@ -8,10 +8,12 @@
 Official open-source RTL, dual-track IEEE 802.3ck/dj simulation suite, bit-true Verilator verification framework, Xilinx ZCU104 FPGA link evaluator, and pre-layout 28-nm ASIC synthesis scripts for the paper:
 
 > **Sparse Local-Trellis Soft-Output Sliding-Block DFE for 112/224-Gb/s-Class PAM-4 Links**  
-> **Yunpeng Fu**, **Feng Liang**, and **Zhan Qu**  
-> *School of Microelectronics, Xi'an Jiaotong University, Xi'an 710049, China*  
+> **Yunpeng Fu**<sup>1</sup>, **Zhan Qu**<sup>2</sup>, **Junzhe Liang**<sup>1,3,*</sup>, and **Feng Liang**<sup>1,*</sup>  
+> <sup>1</sup>*School of Microelectronics, Xi'an Jiaotong University, Xi'an 710049, China*  
+> <sup>2</sup>*School of Electronic Engineering (School of Integrated Circuits), Xi'an University of Posts and Telecommunications, Xi'an 710121, China* (`zhanqu@xupt.edu.cn`)  
+> <sup>3</sup>*Department of Computing, The Hong Kong Polytechnic University, Hong Kong, China*  
 > Target Venue: *IEEE Transactions on Circuits and Systems II: Express Briefs (TCAS-II)*  
-> Corresponding Author: Feng Liang (`fengliang@xjtu.edu.cn`)
+> <sup>*</sup>Corresponding Authors: Junzhe Liang (`jla813@stu.xjtu.edu.cn`), Feng Liang (`fengliang@xjtu.edu.cn`)
 
 ---
 
@@ -257,7 +259,7 @@ If you find this code, RTL, or methodology useful in your research, please cite:
 
 ```bibtex
 @article{fu2026sparse_sova_sbdfe,
-  author  = {Fu, Yunpeng and Liang, Feng and Qu, Zhan},
+  author  = {Fu, Yunpeng and Qu, Zhan and Liang, Junzhe and Liang, Feng},
   title   = {Sparse Local-Trellis Soft-Output Sliding-Block {DFE} for 112/224-{Gb/s}-Class {PAM-4} Links},
   journal = {IEEE Transactions on Circuits and Systems II: Express Briefs},
   year    = {2026},
