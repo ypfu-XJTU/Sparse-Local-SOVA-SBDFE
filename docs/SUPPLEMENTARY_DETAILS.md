@@ -102,7 +102,7 @@ On CH5 at `43.0 dB` SNR, Balanced★ RTL exhibits an inner Chase(68,60) BER floo
 - **8F Base Slight Cliff-to-Stress Dip (`114.6 -> 112.9 mW`)**: Occurs because the static MMSE 8-tap FFE L1 norm decreases slightly at lower SNR (`sum|w_8|: 266 -> 252`), marginally reducing FFE toggle activity.
 - **6F Matched-Tap Cliff Powers (`39.3 dB`)**: Base `98.6 mW`, hard CURE `161.5 mW`, Balanced★ `231.3 mW`. At nominal SNR (`41.2 dB`), 6F Balanced★ saves `14.4 mW` in the shorter FFE but spends `+7.1 mW` more in Stage-3 activity (lower clock-off `34.7%` vs. `50.5%` at 8F due to higher residual ISI), yielding `-7.3 mW` net savings (`219.1` vs. `226.3 mW`).
 - **Compact vs. Balanced★ Nominal Power (`231.6` vs. `226.3 mW`)**: `K_win = 8` in Compact adds two pipeline cycles (`40` vs. `38` cycles; `0.0500` vs. `0.0499 mm²` sequential area) while triggering at lower Stage-3 clock-off (`27.1%` vs. `50.5%`).
-- **Causal Stage-3 Root-ICG Power-Group Reconciliation (`USE_STAGE3_ICG = 1` vs. `0`, Balanced★ 8F 32w)**:
+- **Controlled Stage-3 Root-ICG Power-Group Reconciliation (`USE_STAGE3_ICG = 1` vs. `0`, Balanced★ 8F 32w)**:
   - **Nom (`41.2 dB`, `50.5%` off)**: Reg `-8.78 mW` + Comb `-9.22 mW` = `-18.00 mW` dynamic savings, offset by `+0.68 mW` ICG clock-pin load → **`-17.32 mW (-7.1%)`** net (`226.3` vs. `243.6 mW`).
   - **Cliff (`39.3 dB`, `20.5%` off)**: Reg `-3.28 mW` + Comb `-3.09 mW` + ClkNet `+1.08 mW` → **`-5.29 mW (-2.1%)`** net (`244.2` vs. `249.5 mW`).
   - **Stress (`37.0 dB`, `2.6%` off)**: Reg `-0.15 mW` + Comb `-0.25 mW` + ClkNet `+1.30 mW` → **`+0.90 mW (+0.36%)`** net (`253.5` vs. `252.6 mW`).
