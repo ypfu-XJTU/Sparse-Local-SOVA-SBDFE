@@ -13,7 +13,8 @@ Official open-source RTL, dual-track IEEE 802.3ck/dj simulation suite, bit-true 
 > <sup>2</sup>*School of Electronic Engineering (School of Integrated Circuits), Xi'an University of Posts and Telecommunications, Xi'an 710121, China* (`zhanqu@xupt.edu.cn`)  
 > <sup>3</sup>*Department of Computing, The Hong Kong Polytechnic University, Hong Kong, China*  
 > Target Venue: *IEEE Transactions on Circuits and Systems II: Express Briefs (TCAS-II)*  
-> <sup>*</sup>Corresponding Authors: Junzhe Liang (`jla813@stu.xjtu.edu.cn`), Feng Liang (`fengliang@xjtu.edu.cn`)
+> <sup>*</sup>Corresponding Authors: Junzhe Liang (`jla813@stu.xjtu.edu.cn`), Feng Liang (`fengliang@xjtu.edu.cn`)  
+> Supplementary Engineering Notes & Extended Ablations: [`docs/SUPPLEMENTARY_DETAILS.md`](docs/SUPPLEMENTARY_DETAILS.md)
 
 ---
 
@@ -148,7 +149,9 @@ Sparse-Local-SOVA-SBDFE/
 ├── channels/sbr/               # Extracted IEEE 802.3ck/dj 6-channel SBR catalog & `.npz` data
 ├── scripts/                    # Public IEEE P802.3ck/dj `.s4p` archive fetcher
 ├── results/                    # Clean quantitative JSON/Markdown datasets reproducing all paper tables/plots
-└── docs/figs/                  # High-resolution (300-DPI) STIX/Times paper figures
+└── docs/                       # Supplementary engineering notes & high-resolution paper figures
+    ├── SUPPLEMENTARY_DETAILS.md#   Extended arithmetic bounds, 95% CIs, CH0–CH2 & 3-point SAIF/ICG notes
+    └── figs/                   #   High-resolution (300-DPI) STIX/Times paper figures
 ```
 
 ---
