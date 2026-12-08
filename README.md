@@ -17,13 +17,13 @@ Official open-source RTL, dual-track IEEE 802.3ck/dj simulation suite, bit-true 
 
 ## Overview & Key Contributions
 
-Scaling PAM-4 wireline receivers from 112-Gb/s (IEEE 802.3ck) to 200/224-Gb/s (IEEE 802.3dj) pairs outer RS(544,514) KP4 with a `(128,120)` Gray-XOR inner code whose **60 Gray-XOR payload bits and 8 parity bits** form a soft Hamming(68,60) Chase kernel (CFEC; standardized for IM-DD and studied for KR copper links). Under multi-tap DFE burst propagation, residual ISI pushes trailing error symbols near wrong PAM-4 centers—causing **69.7%** of burst errors to emit over-confident wrong log-likelihood ratios (`|L| > 0.5`)—whereas full 4-state Max-Log-MAP equalizers require 15-tap FFEs and incur severe hardware cost.
+Scaling PAM-4 wireline receivers from 112-Gb/s (IEEE 802.3ck) to 200/224-Gb/s (IEEE 802.3dj / OIF CEI-224G-LR) pairs outer RS(544,514) KP4 with a `(128,120)` Gray-XOR inner code whose **60 Gray-XOR payload bits and 8 parity bits** form a soft Hamming(68,60) Chase kernel (CFEC; adopted in draft P802.3dj for IM-DD and studied for KR copper links). Under multi-tap DFE burst propagation, residual ISI pushes trailing error symbols near wrong PAM-4 centers—causing **69.7%** of burst errors to emit over-confident wrong log-likelihood ratios (`|L| > 0.5`)—whereas full 4-state Max-Log-MAP equalizers typically need long FFEs (11–15 taps) and incur heavy ACS hardware cost.
 
 This repository provides an end-to-end **error-propagation-aware sparse local-trellis soft-output SB-DFE** with three core innovations:
 
-1. **Multi-Tap Sparse Local SOVA (`sim/proposed_soft_sbdfe.py`)**: Formulating local path gain relative to the primary path (`G_pri = 0`) unifies root confirmation, multi-tap burst correction, and rival suppression into `L_seq = max(G_win - G_comp, 0) / 4` via sequential two-pass updating (order-independent Pass 5B)—cutting over-confident burst LLRs (`|L| > 0.5`) by **4.9×** (`69.7% -> 14.1%`), guided by a 1st-order 2-state Markov trigger-drop model.
-2. **Partitioned O(1) Zero-Multiplier Microarchitecture (`rtl/sb_dfe_soft_proposed.sv`)**: Co-designs a 4-segment shift-add piecewise-linear quadratic (PWL-Quad) branch metric (`0` multipliers/squarers/ROM, `< 0.02 dB` loss), an exact reverse-BM identity (`|z_0 - a_rev| = 1 + m_0`) deleting all 9-bit `z_pri` delay FFs, lossless 6-bit Q1.4 PAM-4 LLR packing given `d_pri` (`-40%` LLR FFs, `-33.3%` Stage 1–5 lane registers), parallel root-clock engine gating (`USE_STAGE3_ICG`, `50.5%` / `20.5%` / `2.6%` clock-off at Nom / Cliff / Stress), and Stage 5A/5B binary-tree LLR capping for width-invariant **O(1)** timing across `W = 32` and `W = 64`.
-3. **Dual-Track Link & Pre-Layout Hardware Verification (`verif/`, `fpga/`, `syn/`)**: Benchmarked against pure-hard `HARD_ONLY=1` SB-DFE Base and shadow-pipelined SB-DFE-CURE plus a cleaned 48-multiplier, 0-DSP 4-state Max-Log-MAP across three `>31`-dB IEEE 802.3ck/dj channels (plus three mild 20.0–28.3-dB channels in `channels/sbr/`), `715,264`-symbol `-DSIM_ICG` Verilator bit-true tests (`0` mismatches), Xilinx ZCU104 OOC P&R, `8.5e9`-bit Verilator RTL link runs (including `10^5` hardware KP4 codewords at 38.5 dB), and pre-layout commercial 28-nm CMOS SAIF synthesis with iso-stimulus Stage-3 ICG ablation.
+1. **Multi-Tap Sparse Local SOVA (`sim/proposed_soft_sbdfe.py`)**: Formulating local path gain relative to the primary path (`G_pri = 0`) unifies root confirmation, multi-tap burst correction, and rival suppression into `L_seq = max(G_win - G_comp, 0) / 4` via sequential two-pass updating (order-independent Pass 5B covering `j >= 1` for unsuppressed engines and `j >= 0` plus `[r_{e_blk}, r_e)` for blocked rivals)—cutting over-confident burst LLRs (`|L| > 0.5`) by **4.9×** (`69.7% -> 14.1%`), guided by a 1st-order 2-state Markov trigger-drop model.
+2. **Partitioned O(1)-Timing Zero-Multiplier Microarchitecture (`rtl/sb_dfe_soft_proposed.sv`)**: Co-designs a 4-segment shift-add piecewise-linear quadratic (PWL-Quad) branch metric (`0` multipliers/squarers/ROM, `< 0.02 dB` loss), an exact reverse-BM identity (`|z_0 - a_rev| = 1 + m_0`) deleting all 9-bit `z_pri` delay FFs, lossless 6-bit Q1.4 PAM-4 LLR packing given `d_pri` (`-40%` LLR FFs, `-33.3%` Stage 1–5 LLR/decision pipe), parameterized overflow-free PM/gain widths (`PM_W = 10` for `K_WIN <= 8`, `PM_W = 11` / `GAIN_W = 12` for `K_WIN = 9` plus `+1`-bit widened `ΔG` subtraction), parallel root-clock engine gating (`USE_STAGE3_ICG`, `50.5%` / `20.5%` / `2.6%` clock-off; **`-7.1%` / `-2.1%`** causal total-power cuts at Nom / Cliff), and Stage 5A/5B 5/7/9-input binary-tree LLR capping for width-invariant **O(1)** timing across `W = 32` and `W = 64`.
+3. **Dual-Track Link & Pre-Layout Hardware Verification (`verif/`, `fpga/`, `syn/`)**: Benchmarked against pure-hard `HARD_ONLY=1` SB-DFE Base and shadow-pipelined SB-DFE-CURE (plus soft-output `HARD_ONLY=0` CURE and a cleaned 48-multiplier, 0-DSP 4-state Max-Log-MAP; all three SB-DFE cores share identical `ffe_bank`, global `3*b_i` `dfe_tap_precomp`, and zero-multiplier `decisor_9tap`) across three `>31`-dB IEEE 802.3ck/dj channels (plus three 20.0–28.3-dB channels in `channels/sbr/`), `715,264`-symbol `-DSIM_ICG` Verilator bit-true tests (`0` mismatches), Xilinx ZCU104 OOC P&R, `8.5e9`-bit Verilator RTL link runs (including `10^5` RTL KP4 codewords at 38.5 dB), and pre-layout commercial 28-nm CMOS SAIF synthesis (12 cores, `reset_switching_activity` before every `read_saif`).
 
 <p align="center">
   <img src="docs/figs/fig2_microarch_5stage.png" width="96%" alt="Proposed Five-Stage Partitioned O(1) Soft-Output SB-DFE Microarchitecture"/>
@@ -43,11 +43,12 @@ Full floating-point and Verilator RTL datasets are archived in [`results/round2_
 
 | Track / IEEE Channel | Insertion Loss | Metric @ Target | SB-DFE-CURE (Hard) | Proposed Compact (`28d`) | **Proposed Balanced★ (`36d`)** | Proposed Max-Perf (`64d`) | 4-State Max-Log-MAP (`15F`) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Track 2: 200G KR CH4** | 31.4 dB @ 53.125 GHz | CFEC Gain @ KP4 Cliff (`2.4e-4` Chase BER, Float / **RTL**) | Ref. (`0.00 dB`) | `+0.85` / **`+0.94 dB`** | **`+1.00` / `+1.08 dB`** | `+1.18` / **`+1.29 dB`** | `+1.68 dB` (float) |
-| **Track 2: 224G KR CH5** | 33.6 dB @ 56.0 GHz | CFEC Gain @ KP4 Cliff (`2.4e-4` Chase BER, Float / **RTL**) | Ref. (`0.00 dB`) | `+1.27` / **`+0.98 dB`** | **`+1.32` / `+1.07 dB`** | `+1.53` / **`+1.41 dB`** | — |
-| **Track 1: 112G KR CH3** | 32.3 dB @ 26.56 GHz | HW KP4 CER @ 38.5 dB (`10^5` cw, Prec. OFF / ON) | `4.50e-4` / `1.62e-3` | — | **`1.90e-4` / `6.50e-4`** (**`2.37× / 2.49×`** lower) | — | `1.10e-3` / `3.33e-3` (`5.79× / 5.12×` higher) |
+| **Track 2: 200G KR CH4** | 31.4 dB @ 53.125 GHz | CFEC Gain @ i.i.d. KP4 Ref. (`2.4e-4` Chase BER, Float / **RTL**) | Ref. (`0.00 dB`) | `+0.85` / **`+0.94 dB`** | **`+1.00` / `+1.08 dB`** | `+1.18` / **`+1.29 dB`** | `+1.68 dB` (float) |
+| **Track 2: 224G CH5 (56 GHz)** | 33.6 dB @ 56.0 GHz | CFEC Gain @ i.i.d. KP4 Ref. (`2.4e-4` Chase BER, Float / **RTL**) | Ref. (`0.00 dB`) | `+1.27` / **`+0.98 dB`** | **`+1.32` / `+1.07 dB`** | `+1.53` / **`+1.41 dB`** | `+2.63` / **`+2.91 dB`** |
+| **Track 2: End-to-End CI+KP4** | CH4 (`38.5 dB`) / CH5 (`40.5 dB`) | Sub-Cliff RTL KP4 Errs (`2,756` cw, CI `P=4,D=2,M=10`) | `964` / `1,176` | `19` / `40` | **`12` (`80.3×↓`) / `20` (`58.8×↓`)** | `2` / `10` | `0` / `0` |
+| **Track 1: 112G KR CH3** | 32.3 dB @ 26.56 GHz | RTL KP4 CER @ 38.5 dB (`10^5` cw, Prec. OFF / ON) | `4.50e-4` (`45`) / `1.62e-3` (`162`) | — | **`1.90e-4` (`19`) / `6.50e-4` (`65`)** (**`2.37× / 2.49×↓`**) | — | `1.10e-3` (`110`) / `3.33e-3` (`333`) |
 
-> **Ablations on CH4 (`1e-3` / `2.4e-4` cliff)**: Hard-Pool Only (`M_G=3`, slicer LLR) gains only `+0.11 / +0.05 dB`, CURE + 1-bit burst erasure *degrades* `-0.05` to `-0.14 dB` (false alarms flood `Q=6`), and Pass 5A Root Only gains `+0.26 / +0.18 dB`—confirming that 88%–95% of the gain comes from two-pass sparse local SOVA.
+> **Notes & Ablations**: Exact i.i.d. binomial KP4 post-BER at `2.4e-4` is `2.41e-15` (`<=2.25e-4` for `<1e-15`). On CH4 (`1e-3` / `2.4e-4`), Hard-Pool Only (`M_G=3`, slicer LLR) gains `+0.11 / +0.05 dB`, blind trigger-based CURE + 1-bit erasure (`m_n < alpha_th`) *degrades* `-0.05` to `-0.14 dB` (`<=+0.07 dB` at `0.25×` damping), and Pass 5A Root Only gains `+0.26 / +0.18 dB`. On CH5 `43.0 dB`, 7-bit ADC quantization (`34.9-dB` SQNR at `4σ`, 68% of added variance) plus 10b/DFE tap rounding (31%) yield a `1.56e-4` RTL inner-BER floor vs. `1.96e-5` float (`+0.615 dB` cliff penalty; 9b `y_n` clipping has `0%` BER impact). On CH3 `38.5 dB`, `1/(1+D) mod 4` precoding lowers pre-FEC BER (`-28%`) yet increases KP4 CER `3.03×–3.60×` because length-`L` bursts map to two endpoints spanning `L+1` UI across 5-UI (10b) RS symbols (`2×`-interleaved RS SER rises `1.97% -> 2.26%`); 95% Poisson CIs vs. CURE are `[1.39, 4.05]×` (OFF) and `[1.87, 3.32]×` (ON).
 
 ### 2. Xilinx ZCU104 Post-Implementation OOC Results (Table I, Vivado 2024.2, `xczu7ev-ffvc1156-2-e`)
 
@@ -65,35 +66,37 @@ All 10 standalone cores use `0` DSPs and close Place & Route under an over-const
 | Proposed Balanced★ (`6F`, `32w`, Soft) | 6F+9D | 36 / **0** | 60,408 | 42,585 | 12,368 | 3,445 | **0** | 125.8 MHz | 8.05 Gb/s |
 | **Proposed Balanced★ (`8F`, `64w`, Soft)** | 8F+9D | 72 / **0** | **128,729** (`1.96×`) | **81,518** (`1.93×`) | 24,813 (`1.92×`) | 7,532 | **0** | **124.6 MHz** (`-2.0%`) | **15.95 Gb/s** |
 
-> **Benchmarks & Full PL Link**: Reference Base and CURE strip soft-LLR pipes (`HARD_ONLY=1`, shadow-pipelined squarers); 4-state Max-Log-MAP is a cleaned 48-mult, 0-DSP core with registered `alpha` and on-the-fly marginalization. The OOC full ZCU104 dual-track PL link (`axi_lite_serdes_wrapper`, Balanced★ + PRBS/Hamming TX + 26-Tap FIR + Q3.6 Colored AWGN + 8× Chase + CI + RS-KP4 + AXI4-Lite, `II=2`) uses `153,529` LUTs (`66.6%`), `53,406` FFs (`11.6%`), `32` DSPs, `0` BRAM, closing at `WNS = +0.301 ns` (`93.5 MHz`, 11.0-ns target; `5.98 Gb/s` KP4 / `2.99 Gb/s` CFEC).
+> **Benchmarks & Full PL Link**: Reference Base and CURE strip soft-LLR pipes (`HARD_ONLY=1`, shadow-pipelined squarers); 4-state Max-Log-MAP is a cleaned 48-mult, 0-DSP core with registered `alpha` and on-the-fly marginalization. The OOC full ZCU104 dual-track PL link (`axi_lite_serdes_wrapper`, Balanced★ + PRBS/Hamming TX + 26-Tap FIR + 10b Q4.6 Colored AWGN + 8× Chase + CI + RS-KP4 + AXI4-Lite, `II=2`) uses `153,529` LUTs (`66.6%`), `53,406` FFs (`11.6%`), `32` DSPs, `0` BRAM, closing at `WNS = +0.301 ns` (`93.5 MHz`, 11.0-ns target; `5.98 Gb/s` KP4 / `2.99 Gb/s` CFEC).
 
 ### 3. Pre-Layout Commercial 28-nm CMOS Synthesis & Causal Stage-3 ICG Ablation (Table II)
 
-Equalizer-core pre-layout synthesis (excluding AFE/CDR/LMS/CTS) in **commercial 28-nm CMOS (LVT, TT, 1.0 V, 25 °C)** with Synopsys Design Compiler (`T-2022.03-SP2`, `RETIME=0`, target `875 MHz`, ideal clock, `1 GE = 0.294 µm²`, LVT leakage `0.4%–0.8%`) and full-rate VCS (`T-2022.06`) SAIF switching activity (`100%` port, `98.0%–99.9%` net coverage, `0%` default; full data in [`results/phase5_28nm_dc_signoff.json`](results/phase5_28nm_dc_signoff.json) and [`results/phase5_28nm_icg_ablation.json`](results/phase5_28nm_icg_ablation.json)):
+Equalizer-core pre-layout synthesis (excluding AFE/CDR/LMS/CTS) in **commercial 28-nm CMOS (LVT, TT, 1.0 V, 25 °C)** with Synopsys Design Compiler (`T-2022.03-SP2`, `RETIME=0`, target `875 MHz`, ideal clock, `1 GE = 0.294 µm²`, LVT leakage `0.37%–0.52%`) and full-rate zero-delay VCS (`T-2022.06`) SAIF switching activity (`2,048/1,024` blocks at `32w/64w`, `64`-block warm-up, `valid_in=1`, **`reset_switching_activity` executed before every `read_saif`**; `100%` port, `95.4%–99.7%` net annotated+propagated, constant `u_precomp` dynamic power `= 0.000 mW` across all operating points; full 12-core dataset in [`results/phase5_28nm_dc_signoff.json`](results/phase5_28nm_dc_signoff.json) and [`results/phase5_28nm_icg_ablation.json`](results/phase5_28nm_icg_ablation.json)):
 
 | Architecture | Rate | Gate Eq. (kGE) | Fmax (MHz) | Area (mm²) | Power Nom / Stress (mW) | Energy Nom / Stress (pJ/b) |
 | :--- | :---: | ---: | ---: | ---: | :---: | :---: |
-| SB-DFE Base (`8F`, `32w`, Hard) | 56 Gb/s | 211.3k | 875.0 | 0.062 | 102.6 / 112.9 | 1.83 / 2.02 |
-| SB-DFE-CURE (`8F`, `32w`, Hard) | 56 Gb/s | 371.0k | 875.0 | 0.109 | 152.6 / 179.7 | 2.73 / 3.21 |
-| 4-State Max-Log-MAP (`15F`, `32w`, Soft) | 54.6 Gb/s* | 1,488.1k | 852.6* | 0.438 | 427.2 / 654.3* | 7.83 / 11.99 |
-| Proposed Compact (`8F`, `32w`, Soft) | 56 Gb/s | 453.1k (`-69.6%`) | 875.0 | 0.133 | 208.8 / 243.9 | 3.73 / 4.36 |
-| **Proposed Balanced★ (`8F`, `32w`, Soft)** | 56 Gb/s | **490.4k** (`-67.0%`) | **875.0** | **0.144** (`0.108` core, `-70.8%`) | **203.5 / 253.6** | **3.63 / 4.53** (`-53.6% / -62.2%`) |
-| Proposed Max-Perf (`8F`, `32w`, Soft) | 56 Gb/s | 639.0k (`-57.1%`) | 875.0 | 0.188 | 235.8 / 316.4 | 4.21 / 5.65 |
-| SB-DFE Base / CURE (`6F`, `32w`, Hard) | 56 Gb/s | 181.2k / 340.5k | 875.0 | 0.053 / 0.100 | 88.3 / 99.1 & 144.9 / 168.3 | 1.58 / 1.77 & 2.59 / 3.01 |
-| Proposed Balanced★ (`6F`, `32w`, Soft) | 56 Gb/s | 460.1k (`-69.1%`) | 875.0 | 0.135 | 205.8 / 244.7 | 3.68 / 4.37 |
-| **Proposed Balanced★ (`8F`, `64w`, Soft)** | **112 Gb/s** | **1,039.2k** (`2.12×`) | **875.0** | **0.306** | **473.6 / 572.5** | **4.23 / 5.11** |
+| SB-DFE Base (`8F`, `32w`, Hard) | 56 Gb/s | 211.3k | 875.0 | 0.062 | 113.5 / 112.9 | 2.03 / 2.02 |
+| SB-DFE-CURE (`8F`, `32w`, Hard) | 56 Gb/s | 371.0k | 875.0 | 0.109 | 170.1 / 179.7 | 3.04 / 3.21 |
+| SB-DFE-CURE (`8F`, `32w`, **Soft**, `HARD_ONLY=0`) | 56 Gb/s | 417.6k | 875.0 | 0.123 | 198.6 / 210.2 | 3.55 / 3.75 |
+| 4-State Max-Log-MAP (`15F`, `32w`, Soft) | 54.6 Gb/s* | 1,488.1k | 852.6* | 0.438 | 652.2 / 654.3* | 11.95 / 11.99 |
+| Proposed Compact (`8F`, `32w`, Soft) | 56 Gb/s | 452.8k (`-69.6%`) | 875.0 | 0.133 | 231.6 / 244.0 | 4.14 / 4.36 |
+| **Proposed Balanced★ (`8F`, `32w`, Soft)** | 56 Gb/s | **490.3k** (`-67.0%`) | **875.0** | **0.144** (`0.108` core, `-70.8%`) | **226.3 / 253.5** | **4.04 / 4.53** (`-66.2% / -62.2%`) |
+| Proposed Max-Perf (`8F`, `32w`, Soft, `K=9` fixed) | 56 Gb/s | 643.2k (`-56.8%`) | 875.0 | 0.189 | 261.8 / 317.0 | 4.67 / 5.66 |
+| SB-DFE Base (`6F`, `32w`, Hard, matched taps) | 56 Gb/s | 181.2k | 875.0 | 0.053 | 99.1 / 100.5 | 1.77 / 1.79 |
+| SB-DFE-CURE (`6F`, `32w`, Hard, matched taps) | 56 Gb/s | 340.5k | 875.0 | 0.100 | 157.9 / 168.7 | 2.82 / 3.01 |
+| Proposed Balanced★ (`6F`, `32w`, Soft, matched taps) | 56 Gb/s | 460.4k (`-69.1%`) | 875.0 | 0.135 | 219.1 / 242.7 | 3.91 / 4.33 |
+| **Proposed Balanced★ (`8F`, `64w`, Soft)** | **112 Gb/s** | **1,039.5k** (`2.12×`) | **875.0** | **0.306** | **513.9 / 572.5** | **4.59 / 5.11** |
 
-*\*All nine SB-DFE/proposed cores close 875.0 MHz (`WNS = 0.00 ns`). Unretimed 4-state Max-Log-MAP closes `852.6 MHz` (`-0.03 ns`, `54.6 Gb/s`, `427.2 / 654.3 mW` incl. `3.3 mW` leakage; `438.3 / 671.4 mW` at 875 MHz, identical `7.83 / 11.99 pJ/b`). Proprietary foundry `.db` libraries, netlists, and raw vendor logs are omitted in compliance with foundry NDA.*
+*\*All 11 SB-DFE/proposed cores close 875.0 MHz (`WNS = 0.00 ns`; latency `38 / 54` cyc at `32w / 64w`). Unretimed 4-state Max-Log-MAP closes `852.6 MHz` (`-0.03 ns`, `54.6 Gb/s`, `652.2 / 653.0 / 654.3 mW` incl. `3.36 mW` leakage; `669.3 / 670.1 / 671.4 mW` at 875 MHz, flat to `+0.3%`, closely matching Park et al. TCAS-II'26's `636 mW` hard MLSD; matched-tap `6F` CURE is `157.9 mW` vs. `157 mW` in Park et al.). vs. soft-output `8F` CURE (`HARD_ONLY=0`), Balanced★ adds only **`+17.4%` area** and **`+14.0% / +18.6% / +20.6%` power** (Nom/Cliff/Stress). All `6F` Cliff powers (`39.3 dB`): Base `98.6 mW`, CURE `161.5 mW`, Balanced★ `231.3 mW`. Proprietary foundry `.db` libraries, netlists, and raw vendor logs are omitted in compliance with foundry NDA.*
 
 #### Causal Iso-Stimulus Stage-3 Root-ICG Ablation (`USE_STAGE3_ICG=1` vs. `0`, 3 Operating Points)
 
-Re-synthesizing Balanced★ (`8F`, `32w`) with Stage-3 ICG disabled (`clk_eng = clk_g`, `0.1442 mm²`, `WNS = 0.00 ns`) under identical SAIF vectors cleanly separates Stage-3 root-ICG savings from channel-activity scaling (see [`results/phase5_28nm_icg_ablation.md`](results/phase5_28nm_icg_ablation.md)):
+Re-synthesizing Balanced★ (`8F`, `32w`) with Stage-3 ICG disabled (`clk_eng = clk_g`, `0.1440 mm²`, `WNS = 0.00 ns`) under identical SAIF vectors cleanly separates Stage-3 root-ICG savings from channel-activity scaling (power groups reconcile to `0.0001 mW`; see [`results/phase5_28nm_icg_ablation.md`](results/phase5_28nm_icg_ablation.md)):
 
-| Operating Point (CH4 31.4 dB) | Stage-3 Clock-Off | Base (`8F`, Hard) | CURE (`8F`, Hard) | Balanced★ (`ICG=0`) | **Balanced★ (`ICG=1`)** | **Causal Stage-3 ICG Delta** |
+| Operating Point (CH4 31.4 dB) | Stage-3 Clock-Off | Base (`8F`, Hard) | CURE (`8F`, Hard / Soft) | Balanced★ (`ICG=0`) | **Balanced★ (`ICG=1`)** | **Causal Stage-3 ICG Delta** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Nom (`41.2 dB`, `+1.9 dB` margin)** | `50.5%` | `102.6 mW` | `152.6 mW` | `215.8 mW` (`3.85 pJ/b`) | **`203.6 mW` (`3.64 pJ/b`)** | **`-12.2 mW (-5.6%)`** (Reg `-7.8`, Comb `-5.0`) |
-| **True CH4 KP4 Cliff (`39.3 dB`)** | `20.5%` | `114.6 mW` | `176.4 mW` | `249.8 mW` (`4.46 pJ/b`) | **`244.2 mW` (`4.36 pJ/b`)** | **`-5.6 mW (-2.2%)`** (Reg `-3.4`, Comb `-3.3`) |
-| **Stress (`37.0 dB`, `15.8%` trig.)** | `2.6%` | `112.9 mW` | `179.7 mW` | `253.0 mW` (`4.52 pJ/b`) | `253.6 mW` (`4.53 pJ/b`) | `+0.7 mW (+0.3%)` (break-even) |
+| **Nom (`41.2 dB`, `+1.9 dB` margin)** | `50.5%` | `113.5 mW` | `170.1 / 198.6 mW` | `243.6 mW` (`4.35 pJ/b`) | **`226.3 mW` (`4.04 pJ/b`)** | **`-17.3 mW (-7.1%)`** (Reg `-8.78`, Comb `-9.22`, ClkNet `+0.68`) |
+| **True CH4 KP4 Cliff (`39.3 dB`)** | `20.5%` | `114.6 mW` | `176.4 / 205.8 mW` | `249.5 mW` (`4.46 pJ/b`) | **`244.2 mW` (`4.36 pJ/b`)** | **`-5.3 mW (-2.1%)`** (Reg `-3.28`, Comb `-3.09`, ClkNet `+1.08`) |
+| **Stress (`37.0 dB`, `15.8%` trig.)** | `2.6%` | `112.9 mW` | `179.7 / 210.2 mW` | `252.6 mW` (`4.51 pJ/b`) | `253.5 mW` (`4.53 pJ/b`) | `+0.9 mW (+0.36%)` (Reg `-0.15`, Comb `-0.25`, ClkNet `+1.30`) |
 
 <p align="center">
   <img src="docs/figs/fig4_zcu104_ppa_icg.png" width="66%" alt="ZCU104 PPA Scaling and Three-Point Stage-3 Root-ICG Activity"/>
@@ -132,7 +135,7 @@ Sparse-Local-SOVA-SBDFE/
 │   ├── lint_all.sh             #   Zero-warning Verilator lint across all 4 top-level RTLs
 │   └── run_verif.sh            #   7-configuration bit-true regression (715,264 symbols, 0 mismatches)
 ├── fpga/                       # Xilinx ZCU104 dual-track link evaluator & Vivado 2024.2 P&R scripts
-│   ├── rtl/                    #   Full synthesizable PL link (TX, 26-tap Ch+Q3.6 AWGN, 8x Chase, KP4, AXI)
+│   ├── rtl/                    #   Full synthesizable PL link (TX, 26-tap Ch+10b Q4.6 AWGN, 8x Chase, KP4, AXI)
 │   ├── sim/                    #   Cycle-accurate Verilator RTL link simulation sweep (`8.5e9` aggregate bits)
 │   ├── scripts/                #   Vivado 2024.2 OOC core & full-system P&R Tcl/PowerShell scripts
 │   ├── sw/                     #   Vitis C bare-metal host application for ZCU104 PS

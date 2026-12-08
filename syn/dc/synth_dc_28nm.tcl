@@ -138,43 +138,47 @@ report_area -hierarchy > ./rpt_${TOP_MOD}_area.txt
 report_timing -max_paths 5 -transition_time -capacitance > ./rpt_${TOP_MOD}_timing.txt
 report_clock_gating > ./rpt_${TOP_MOD}_icg.txt
 
-# Dual-Operating-Point SAIF Power Sign-Off (Exact `tb_top/dut` instance hierarchy in SAME session!)
+# Multi-Operating-Point SAIF Power Sign-Off (Exact `tb_top/dut` instance hierarchy in SAME session!)
+# CRITICAL: Call `reset_switching_activity` BEFORE every `read_saif` (incl. `SAIF_NOM`)
+# to clear stale default vectorless activity left by `compile_ultra -gate_clock`!
+# Call `report_saif -hier` AFTER `report_power` so post-propagation coverage is logged.
 if {[info exists ::env(SAIF_NOM)] && $::env(SAIF_NOM) ne "" && [file exists $::env(SAIF_NOM)]} {
+    reset_switching_activity
     set ok_nom [read_saif -auto_map_names -input $::env(SAIF_NOM) -instance tb_top/dut -verbose]
     if {!$ok_nom} {
         puts "ERROR: read_saif failed on SAIF_NOM ($::env(SAIF_NOM)) for instance tb_top/dut!"
         exit 1
     }
-    report_saif -hier > ./rpt_${TOP_MOD}_saif_nom_coverage.txt
     report_power > ./rpt_${TOP_MOD}_power_nom.txt
     report_power -hierarchy > ./rpt_${TOP_MOD}_power_nom_hier.txt
-    reset_switching_activity
+    report_saif -hier > ./rpt_${TOP_MOD}_saif_nom_coverage.txt
 } else {
     puts "WARNING: SAIF_NOM not provided or missing; writing vectorless power report."
     report_power > ./rpt_${TOP_MOD}_power_vectorless.txt
 }
 
 if {[info exists ::env(SAIF_CLIFF)] && $::env(SAIF_CLIFF) ne "" && [file exists $::env(SAIF_CLIFF)]} {
+    reset_switching_activity
     set ok_clf [read_saif -auto_map_names -input $::env(SAIF_CLIFF) -instance tb_top/dut -verbose]
     if {!$ok_clf} {
         puts "ERROR: read_saif failed on SAIF_CLIFF ($::env(SAIF_CLIFF)) for instance tb_top/dut!"
         exit 1
     }
-    report_saif -hier > ./rpt_${TOP_MOD}_saif_cliff_coverage.txt
     report_power > ./rpt_${TOP_MOD}_power_cliff39p3.txt
     report_power -hierarchy > ./rpt_${TOP_MOD}_power_cliff39p3_hier.txt
-    reset_switching_activity
+    report_saif -hier > ./rpt_${TOP_MOD}_saif_cliff_coverage.txt
 }
 
 if {[info exists ::env(SAIF_STRESS)] && $::env(SAIF_STRESS) ne "" && [file exists $::env(SAIF_STRESS)]} {
+    reset_switching_activity
     set ok_str [read_saif -auto_map_names -input $::env(SAIF_STRESS) -instance tb_top/dut -verbose]
     if {!$ok_str} {
         puts "ERROR: read_saif failed on SAIF_STRESS ($::env(SAIF_STRESS)) for instance tb_top/dut!"
         exit 1
     }
-    report_saif -hier > ./rpt_${TOP_MOD}_saif_stress_coverage.txt
     report_power > ./rpt_${TOP_MOD}_power_stress15pct.txt
     report_power -hierarchy > ./rpt_${TOP_MOD}_power_stress15pct_hier.txt
+    report_saif -hier > ./rpt_${TOP_MOD}_saif_stress_coverage.txt
 }
 
 write -format verilog -hierarchy -output ./net_${TOP_MOD}_28nm.v

@@ -36,7 +36,9 @@
         "eng_clk_active_ratio": 0.4963959988231833,
         "eng_clk_gated_off_pct": 50.36040011768167
       }
-    }
+    },
+    "b_near_6f_hex": "f78b8ad",
+    "b_far_6f_hex": "00001"
   },
   "cliff_39p3dB_kp4_cliff": {
     "snr_db": 39.3,
@@ -75,7 +77,9 @@
         "eng_clk_active_ratio": 0.7981023830538394,
         "eng_clk_gated_off_pct": 20.18976169461606
       }
-    }
+    },
+    "b_near_6f_hex": "f9979ad",
+    "b_far_6f_hex": "00001"
   },
   "stress_37p0dB_15pct_act": {
     "snr_db": 37.0,
@@ -114,6 +118,8 @@
         "eng_clk_active_ratio": 0.9733377463959988,
         "eng_clk_gated_off_pct": 2.6662253604001207
       }
-    }
+    },
+    "b_near_6f_hex": "fba7bad",
+    "b_far_6f_hex": "01101"
   }
 }

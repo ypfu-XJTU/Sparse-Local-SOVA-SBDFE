@@ -56,6 +56,9 @@ module sb_dfe_soft_proposed #(
     localparam int ENG_LAT       = 1 + N_SEC_STG;
     localparam int STG_LNCH_LAST = (H_LEN + W) / 2 + LNCH_OFF;
     localparam int DLY_PRI_TAIL  = (STG_LNCH_LAST - N_PRI_STG) + ENG_LAT;
+    // Exact overflow-free PM & gain widths (root-constrained max PM<=908 for K<=8, <=1035 for K=9)
+    localparam int PM_W          = (K_WIN <= 8) ? 10 : 11;      // Q7.3 (K<=8) or Q8.3 (K=9)
+    localparam int GAIN_W        = PM_W + 1;                    // signed Q8.3 (K<=8) or Q9.3 (K=9)
 
     logic unused_sova;
     assign unused_sova = ^alpha_sova_in;
@@ -326,7 +329,7 @@ module sb_dfe_soft_proposed #(
     logic                       eng_v_sync     [0:N_ENG-1];
     logic [6:0]                 eng_slot_sync  [0:N_ENG-1];
     logic                       eng_flip_sync  [0:N_ENG-1];
-    logic signed [10:0]         eng_gain_sync  [0:N_ENG-1];
+    logic signed [GAIN_W-1:0]   eng_gain_sync  [0:N_ENG-1];
     logic [3:0]                 eng_ld_sync    [0:N_ENG-1];
     logic [2:0]                 eng_m4hi_sync  [0:N_ENG-1]; // m4_0[3:1] for exact j=0 far_l0
     logic [K_WIN*2-1:0]         eng_dsec_sync  [0:N_ENG-1];
@@ -388,7 +391,7 @@ module sb_dfe_soft_proposed #(
             logic                  eg_v     [0:M_G-1];
             logic [6:0]            eg_slot  [0:M_G-1];
             logic                  eg_flip  [0:M_G-1];
-            logic signed [10:0]    eg_gain  [0:M_G-1];
+            logic signed [GAIN_W-1:0] eg_gain  [0:M_G-1];
             logic [3:0]            eg_ld    [0:M_G-1];
             logic [2:0]            eg_m4hi  [0:M_G-1];
             logic [K_WIN*2-1:0]    eg_dsec  [0:M_G-1];
@@ -450,8 +453,8 @@ module sb_dfe_soft_proposed #(
 
                 logic [6:0]             sl_p    [0:N_SEC_STG];
                 logic [17:0]            hs_p    [0:N_SEC_STG];
-                logic [9:0]             pmp_p   [0:N_SEC_STG];
-                logic [9:0]             pms_p   [0:N_SEC_STG];
+                logic [PM_W-1:0]        pmp_p   [0:N_SEC_STG];
+                logic [PM_W-1:0]        pms_p   [0:N_SEC_STG];
                 logic [3:0]             ld_p    [0:N_SEC_STG];
                 logic [2:0]             m4h_p   [0:N_SEC_STG];
                 logic [K_WIN*2-1:0]     ds_p    [0:N_SEC_STG];
@@ -475,8 +478,8 @@ module sb_dfe_soft_proposed #(
                         ev_p[0]   <= 1'b0;
                         sl_p[0]   <= 7'd0;
                         hs_p[0]   <= 18'd0;
-                        pmp_p[0]  <= 10'd0;
-                        pms_p[0]  <= 10'd0;
+                        pmp_p[0]  <= '0;
+                        pms_p[0]  <= '0;
                         ld_p[0]   <= 4'd0;
                         m4h_p[0]  <= 3'd0;
                         ds_p[0]   <= '0;
@@ -488,8 +491,8 @@ module sb_dfe_soft_proposed #(
                         ev_p[0]      <= ev_0;
                         sl_p[0]      <= slot_0;
                         hs_p[0]      <= h_init_0;
-                        pmp_p[0]     <= {3'd0, bm_pri_0[0]};
-                        pms_p[0]     <= {3'd0, bm0_sec};
+                        pmp_p[0]     <= {{(PM_W-7){1'b0}}, bm_pri_0[0]};
+                        pms_p[0]     <= {{(PM_W-7){1'b0}}, bm0_sec};
                         ld_p[0]      <= 4'd0;
                         m4h_p[0]     <= m4_0[3:1];
                         ds_p[0]      <= '0;
@@ -528,16 +531,16 @@ module sb_dfe_soft_proposed #(
                         .err_out(es0_u), .bm_pwl_out(bms0)
                     );
 
-                    logic [17:0] hs_mid;
-                    logic [9:0]  pmp_mid, pms_mid;
-                    logic [3:0]  ld_mid;
+                    logic [17:0]      hs_mid;
+                    logic [PM_W-1:0]  pmp_mid, pms_mid;
+                    logic [3:0]       ld_mid;
                     assign hs_mid  = {hs_p[gss][15:0], ss0};
-                    assign pmp_mid = pmp_p[gss] + {3'd0, bpl_p[gss][J0*7 +: 7]};
-                    assign pms_mid = pms_p[gss] + {3'd0, bms0};
+                    assign pmp_mid = pmp_p[gss] + {{(PM_W-7){1'b0}}, bpl_p[gss][J0*7 +: 7]};
+                    assign pms_mid = pms_p[gss] + {{(PM_W-7){1'b0}}, bms0};
                     assign ld_mid  = (ss0 != dpl_p[gss][J0*2 +: 2]) ? STEP0[3:0] : ld_p[gss];
 
-                    logic [17:0] hs_nxt;
-                    logic [9:0]  pmp_nxt, pms_nxt;
+                    logic [17:0]      hs_nxt;
+                    logic [PM_W-1:0]  pmp_nxt, pms_nxt;
                     logic [3:0]  ld_nxt;
                     logic [1:0]  ss1;
                     logic [5:0]  lpks1;
@@ -561,8 +564,8 @@ module sb_dfe_soft_proposed #(
                             .err_out(es1_u), .bm_pwl_out(bms1)
                         );
                         assign hs_nxt  = {hs_mid[15:0], ss1};
-                        assign pmp_nxt = pmp_mid + {3'd0, bpl_p[gss][J1*7 +: 7]};
-                        assign pms_nxt = pms_mid + {3'd0, bms1};
+                        assign pmp_nxt = pmp_mid + {{(PM_W-7){1'b0}}, bpl_p[gss][J1*7 +: 7]};
+                        assign pms_nxt = pms_mid + {{(PM_W-7){1'b0}}, bms1};
                         assign ld_nxt  = (ss1 != dpl_p[gss][J1*2 +: 2]) ? STEP1[3:0] : ld_mid;
                     end else begin : gen_nosj1
                         assign ss1 = 2'd0; assign lpks1 = 6'd31;
@@ -579,8 +582,8 @@ module sb_dfe_soft_proposed #(
                             ev_p[gss+1]   <= 1'b0;
                             sl_p[gss+1]   <= 7'd0;
                             hs_p[gss+1]   <= 18'd0;
-                            pmp_p[gss+1]  <= 10'd0;
-                            pms_p[gss+1]  <= 10'd0;
+                            pmp_p[gss+1]  <= '0;
+                            pms_p[gss+1]  <= '0;
                             ld_p[gss+1]   <= 4'd0;
                             m4h_p[gss+1]  <= 3'd0;
                             ds_p[gss+1]   <= '0;
@@ -612,13 +615,13 @@ module sb_dfe_soft_proposed #(
                     end
                 end
 
-                logic signed [10:0] gain_c;
+                logic signed [GAIN_W-1:0] gain_c;
                 always_comb begin
                     gain_c       = $signed({1'b0, pmp_p[N_SEC_STG]}) - $signed({1'b0, pms_p[N_SEC_STG]});
                     eg_v[gm]     = ev_p[N_SEC_STG];
                     eg_slot[gm]  = sl_p[N_SEC_STG];
                     eg_gain[gm]  = gain_c;
-                    eg_flip[gm]  = ev_p[N_SEC_STG] & (gain_c > 11'sd0);
+                    eg_flip[gm]  = ev_p[N_SEC_STG] & (gain_c > $signed({GAIN_W{1'b0}}));
                     eg_ld[gm]    = ld_p[N_SEC_STG];
                     eg_m4hi[gm]  = m4h_p[N_SEC_STG];
                     eg_dsec[gm]  = ds_p[N_SEC_STG];
@@ -629,7 +632,7 @@ module sb_dfe_soft_proposed #(
             // Strictly local <=M_G Max-Gain Sort & Intra-Subgroup Commit
             integer i_f, j_f, p_f, bp, n_lf, ei, ep, tmp_o;
             integer ord_a [0:M_G-1];
-            logic signed [10:0] bg, gv;
+            logic signed [GAIN_W-1:0] bg, gv;
             logic signed [7:0]  sl_e, sl_p, c_lo, c_hi, p_hi;
             logic               blk_found;
             logic [4:0]         blk_id;
@@ -638,7 +641,7 @@ module sb_dfe_soft_proposed #(
 
             always_comb begin
                 i_f = 0; j_f = 0; p_f = 0; bp = 0; ei = 0; ep = 0; tmp_o = 0;
-                bg = 11'sd0; gv = 11'sd0;
+                bg = '0; gv = '0;
                 sl_e = 8'sd0; sl_p = 8'sd0; c_lo = 8'sd0; c_hi = 8'sd0; p_hi = 8'sd0;
                 blk_found = 1'b0; blk_id = 5'd31;
                 n_lf = 0;
@@ -704,7 +707,7 @@ module sb_dfe_soft_proposed #(
                 logic                  sv   [0:SYNC_DLY];
                 logic [6:0]            ssl  [0:SYNC_DLY];
                 logic                  sfl  [0:SYNC_DLY];
-                logic signed [10:0]    sgn  [0:SYNC_DLY];
+                logic signed [GAIN_W-1:0] sgn  [0:SYNC_DLY];
                 logic [3:0]            sld  [0:SYNC_DLY];
                 logic [2:0]            sm4h [0:SYNC_DLY];
                 logic [K_WIN*2-1:0]    sds  [0:SYNC_DLY];
@@ -729,7 +732,7 @@ module sb_dfe_soft_proposed #(
                             sv[gsd+1]   <= 1'b0;
                             ssl[gsd+1]  <= 7'd0;
                             sfl[gsd+1]  <= 1'b0;
-                            sgn[gsd+1]  <= 11'sd0;
+                            sgn[gsd+1]  <= '0;
                             sld[gsd+1]  <= 4'd0;
                             sm4h[gsd+1] <= 3'd0;
                             sds[gsd+1]  <= '0;
@@ -803,7 +806,7 @@ module sb_dfe_soft_proposed #(
     logic                  e_v_4a      [0:TOT_ENG_M-1];
     logic signed [7:0]     e_slot_4a   [0:TOT_ENG_M-1];
     logic                  e_flip_4a   [0:TOT_ENG_M-1];
-    logic signed [10:0]    e_gain_4a   [0:TOT_ENG_M-1];
+    logic signed [GAIN_W-1:0] e_gain_4a   [0:TOT_ENG_M-1];
     logic [3:0]            e_ld_4a     [0:TOT_ENG_M-1];
     logic [2:0]            e_m4hi_4a   [0:TOT_ENG_M-1];
     logic [K_WIN*2-1:0]    e_dsec_4a   [0:TOT_ENG_M-1];
@@ -822,7 +825,7 @@ module sb_dfe_soft_proposed #(
                 e_v_4a[ie]    <= 1'b0;
                 e_slot_4a[ie] <= -8'sd16;
                 e_flip_4a[ie] <= 1'b0;
-                e_gain_4a[ie] <= 11'sd0;
+                e_gain_4a[ie] <= '0;
                 e_ld_4a[ie]   <= 4'd0;
                 e_m4hi_4a[ie] <= 3'd0;
                 e_dsec_4a[ie] <= '0;
@@ -989,7 +992,7 @@ module sb_dfe_soft_proposed #(
     logic [W*6-1:0]        lpk_4b;
     logic                  e_v_4b      [0:TOT_ENG_M-1];
     logic signed [7:0]     e_slot_4b   [0:TOT_ENG_M-1];
-    logic signed [10:0]    e_gain_4b   [0:TOT_ENG_M-1];
+    logic signed [GAIN_W-1:0] e_gain_4b   [0:TOT_ENG_M-1];
     logic [3:0]            e_ld_4b     [0:TOT_ENG_M-1];
     logic [2:0]            e_m4hi_4b   [0:TOT_ENG_M-1];
     logic [K_WIN*2-1:0]    e_dsec_4b   [0:TOT_ENG_M-1];
@@ -1007,7 +1010,7 @@ module sb_dfe_soft_proposed #(
             for (ie4b = 0; ie4b < TOT_ENG_M; ie4b = ie4b + 1) begin
                 e_v_4b[ie4b]    <= 1'b0;
                 e_slot_4b[ie4b] <= -8'sd16;
-                e_gain_4b[ie4b] <= 11'sd0;
+                e_gain_4b[ie4b] <= '0;
                 e_ld_4b[ie4b]   <= 4'd0;
                 e_m4hi_4b[ie4b] <= 3'd0;
                 e_dsec_4b[ie4b] <= '0;
@@ -1039,13 +1042,14 @@ module sb_dfe_soft_proposed #(
     // Stage 5A: Strictly O(1) Local-2*M_G Engine Pre-Decode + Per-Lane Step 5.0
     //           + 6b lpack Unpack + Pass 5A Root Replacement (~12 LUT levels!)
     // =========================================================================
-    function automatic logic [4:0] gain_to_llr5(input logic signed [10:0] g);
-        logic signed [10:0] ag;
-        logic [9:0]         sh;
+    function automatic logic [4:0] gain_to_llr5(input logic signed [GAIN_W-1:0] g);
+        logic signed [GAIN_W:0] gx, ag;
+        logic [GAIN_W-1:0]      sh;
         begin
-            ag = (g >= 11'sd0) ? g : (-g);
-            sh = ag[10:1];
-            gain_to_llr5 = (sh > 10'd31) ? 5'd31 : sh[4:0];
+            gx = $signed({g[GAIN_W-1], g});
+            ag = (gx >= $signed({(GAIN_W+1){1'b0}})) ? gx : (-gx);
+            sh = ag[GAIN_W:1];
+            gain_to_llr5 = (|sh[GAIN_W-1:5]) ? 5'd31 : sh[4:0];
         end
     endfunction
 
@@ -1062,15 +1066,16 @@ module sb_dfe_soft_proposed #(
                 localparam int E5 = gg5 * M_G + gm5;
 
                 integer kl5, j5, mr5;
-                logic signed [10:0] cd5, b_gain;
-                logic [9:0]         sh5;
+                logic signed [GAIN_W:0]   cd5;
+                logic signed [GAIN_W-1:0] b_gain;
+                logic [GAIN_W-1:0]        sh5;
                 logic signed [7:0]  pos5, s_c5, hi_c5, b_sl;
                 logic [3:0]         b_ld;
                 logic               b_com, hit_own;
 
                 always_comb begin
                     kl5 = 0; j5 = 0; mr5 = 0;
-                    cd5 = 11'sd0; b_gain = 11'sd0; sh5 = 10'd0;
+                    cd5 = '0; b_gain = '0; sh5 = '0;
                     pos5 = 8'sd0; s_c5 = 8'sd0; hi_c5 = 8'sd0; b_sl = 8'sd127;
                     b_ld = 4'd0; b_com = 1'b0; hit_own = 1'b0;
 
@@ -1103,9 +1108,9 @@ module sb_dfe_soft_proposed #(
                                 e_blk_com_5a_c[E5] = 1'b1;
                                 e_sl_eb_5a_c[E5]   = b_sl;
                                 e_hi_eb_5a_c[E5]   = b_sl + $signed({4'd0, b_ld});
-                                cd5 = b_gain - e_gain_4b[E5];
-                                sh5 = (cd5 > 11'sd0) ? cd5[10:1] : 10'd0;
-                                e_llr_5a_c[E5] = (sh5 > 10'd31) ? 5'd31 : sh5[4:0];
+                                cd5 = $signed({b_gain[GAIN_W-1], b_gain}) - $signed({e_gain_4b[E5][GAIN_W-1], e_gain_4b[E5]});
+                                sh5 = (cd5 > $signed({(GAIN_W+1){1'b0}})) ? cd5[GAIN_W:1] : '0;
+                                e_llr_5a_c[E5] = (|sh5[GAIN_W-1:5]) ? 5'd31 : sh5[4:0];
                             end
                         end
 

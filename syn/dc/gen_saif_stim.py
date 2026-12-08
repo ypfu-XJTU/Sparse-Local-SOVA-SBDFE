@@ -113,6 +113,7 @@ def export_hex_stim(tag: str, snr_db: float, prof, tx_syms: np.ndarray):
     w6 = quantize_ffe_taps_int(c6["w_ffe"], alsb, w_bits=10, frac_w=9)
     wm = quantize_ffe_taps_int(cm["w_ffe"], alsb, w_bits=10, frac_w=9)
     bn, bf = quantize_dfe_taps_int(c8["dfe_taps"], frac_y=5, near_bits=7, far_bits=4)
+    bn6, bf6 = quantize_dfe_taps_int(c6["dfe_taps"], frac_y=5, near_bits=7, far_bits=4)
     alpha_q6 = int(np.clip(np.floor(cm["alpha"] * 64.0 + 0.5), 0, 63))
 
     y8 = run_ffe_int(xa, w8, pad, c8["delay"], len(tx_syms), frac_w=9, frac_y=5, y_bits=9)
@@ -153,6 +154,8 @@ def export_hex_stim(tag: str, snr_db: float, prof, tx_syms: np.ndarray):
         "w15_hex": pack_vec(wm, 10),
         "b_near_hex": pack_vec(bn[:4], 7),
         "b_far_hex": pack_vec(bf[4:9], 4),
+        "b_near_6f_hex": pack_vec(bn6[:4], 7),
+        "b_far_6f_hex": pack_vec(bf6[4:9], 4),
         "alpha_sova": alpha_q6,
         "icg_audit": {
             "Compact_28d":  measure_exact_icg_activity(y8, bn, bf, 15, 32, 2, 2, 8),

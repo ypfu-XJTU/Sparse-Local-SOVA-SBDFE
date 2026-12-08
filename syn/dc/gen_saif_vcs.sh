@@ -20,8 +20,8 @@ eval "$(python3 - <<'PY'
 import json
 d = json.load(open("saif_operating_points.json"))
 n, s = d["nominal_41p2dB_3pct_act"], d["stress_37p0dB_15pct_act"]
-print(f"NOM_W8={n['w8_hex']} NOM_W6={n['w6_hex']} NOM_W15={n['w15_hex']} NOM_BN={n['b_near_hex']} NOM_BF={n['b_far_hex']} NOM_AS={n['alpha_sova']}")
-print(f"STR_W8={s['w8_hex']} STR_W6={s['w6_hex']} STR_W15={s['w15_hex']} STR_BN={s['b_near_hex']} STR_BF={s['b_far_hex']} STR_AS={s['alpha_sova']}")
+print(f"NOM_W8={n['w8_hex']} NOM_W6={n['w6_hex']} NOM_W15={n['w15_hex']} NOM_BN={n['b_near_hex']} NOM_BF={n['b_far_hex']} NOM_BN6={n.get('b_near_6f_hex', n['b_near_hex'])} NOM_BF6={n.get('b_far_6f_hex', n['b_far_hex'])} NOM_AS={n['alpha_sova']}")
+print(f"STR_W8={s['w8_hex']} STR_W6={s['w6_hex']} STR_W15={s['w15_hex']} STR_BN={s['b_near_hex']} STR_BF={s['b_far_hex']} STR_BN6={s.get('b_near_6f_hex', s['b_near_hex'])} STR_BF6={s.get('b_far_6f_hex', s['b_far_hex'])} STR_AS={s['alpha_sova']}")
 PY
 )"
 
@@ -51,7 +51,9 @@ dump_cfg() {
     local STIM_N="stim/adc_w${W}_nom.hex"
     local STIM_S="stim/adc_w${W}_stress15.hex"
     local W_NOM="$NOM_W8"; local W_STR="$STR_W8"
-    if [ "$NFFE" = "6" ];  then W_NOM="$NOM_W6";  W_STR="$STR_W6";  fi
+    local BN_NOM="$NOM_BN"; local BF_NOM="$NOM_BF"
+    local BN_STR="$STR_BN"; local BF_STR="$STR_BF"
+    if [ "$NFFE" = "6" ];  then W_NOM="$NOM_W6"; W_STR="$STR_W6"; BN_NOM="$NOM_BN6"; BF_NOM="$NOM_BF6"; BN_STR="$STR_BN6"; BF_STR="$STR_BF6"; fi
     if [ "$NFFE" = "15" ]; then W_NOM="$NOM_W15"; W_STR="$STR_W15"; fi
     local ATH="15"
     if [ "$ARCH_DEF" = "ARCH_P01" ]; then ATH="8"; fi
@@ -70,8 +72,8 @@ dump_cfg() {
             -pvalue+tb_top.W=${W} -pvalue+tb_top.N_FFE=${NFFE} \
             -pvalue+tb_top.G=${G} -pvalue+tb_top.M_G=${MG} -pvalue+tb_top.K_WIN=${KWIN} \
             $SHARED_SV "$RTL_DIR/$TOP_SV" tb_saif_dump.sv -o "$SIMV"
-        "$SIMV" +STIM="$STIM_N" +VCD="$VCD_N" +WFFE="$W_NOM" +BN="$NOM_BN" +BF="$NOM_BF" +ASOVA="$NOM_AS" +ATH="$ATH" > /dev/null
-        "$SIMV" +STIM="$STIM_S" +VCD="$VCD_S" +WFFE="$W_STR" +BN="$STR_BN" +BF="$STR_BF" +ASOVA="$STR_AS" +ATH="$ATH" > /dev/null
+        "$SIMV" +STIM="$STIM_N" +VCD="$VCD_N" +WFFE="$W_NOM" +BN="$BN_NOM" +BF="$BF_NOM" +ASOVA="$NOM_AS" +ATH="$ATH" > /dev/null
+        "$SIMV" +STIM="$STIM_S" +VCD="$VCD_S" +WFFE="$W_STR" +BN="$BN_STR" +BF="$BF_STR" +ASOVA="$STR_AS" +ATH="$ATH" > /dev/null
     else
         local VCMD="${VLTR_CMD:-verilator}"
         local MDIR="$WORK_VCD/obj_${TAG}"
@@ -81,9 +83,9 @@ dump_cfg() {
             -GW=${W} -GN_FFE=${NFFE} -GG=${G} -GM_G=${MG} -GK_WIN=${KWIN} \
             --Mdir "$MDIR" --top-module tb_top \
             $SHARED_SV "$RTL_DIR/$TOP_SV" tb_saif_dump.sv > /dev/null
-        "$MDIR/Vtb_top" +STIM="$STIM_N" +VCD="$VCD_N" +WFFE="$W_NOM" +BN="$NOM_BN" +BF="$NOM_BF" +ASOVA="$NOM_AS" +ATH="$ATH"
+        "$MDIR/Vtb_top" +STIM="$STIM_N" +VCD="$VCD_N" +WFFE="$W_NOM" +BN="$BN_NOM" +BF="$BF_NOM" +ASOVA="$NOM_AS" +ATH="$ATH"
         if [ "${SMOKE_VCD_ONLY:-0}" != "1" ]; then
-            "$MDIR/Vtb_top" +STIM="$STIM_S" +VCD="$VCD_S" +WFFE="$W_STR" +BN="$STR_BN" +BF="$STR_BF" +ASOVA="$STR_AS" +ATH="$ATH"
+            "$MDIR/Vtb_top" +STIM="$STIM_S" +VCD="$VCD_S" +WFFE="$W_STR" +BN="$BN_STR" +BF="$BF_STR" +ASOVA="$STR_AS" +ATH="$ATH"
         fi
     fi
 
