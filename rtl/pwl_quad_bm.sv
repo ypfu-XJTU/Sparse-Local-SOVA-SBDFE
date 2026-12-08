@@ -2,7 +2,7 @@
 // Multiplier-Free & ROM-Free 4-Segment Power-of-2 Shift-Add PWL-Quad BM
 // Bit-exact match to sim/fixed_point.py :: _pwl_quad_bm_int (frac_y=5, bm_frac=3)
 //   - Input  : e_q  (10-bit signed Q4.5 residual z - lvl)
-//   - Output : bm_q (7-bit unsigned Q4.3 [0..127], ZERO multipliers, ZERO ROM!)
+//   - Output : bm_q (7-bit unsigned UQ4.3 [0..126], sat. 15.75 for |e|>=3.97; ZERO mult/ROM!)
 // =============================================================================
 module pwl_quad_bm (
     input  logic signed [9:0] e_q,

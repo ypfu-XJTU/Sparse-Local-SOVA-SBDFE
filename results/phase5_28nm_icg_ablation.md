@@ -1,4 +1,4 @@
-# 28-nm Clean 3-Point SAIF Sign-Off & Causal Stage-3 ICG Ablation (C02-Fixed)
+# 28-nm Pre-Layout 3-Point SAIF Synthesis & Causal Stage-3 ICG Ablation
 
 Protocol: `reset_switching_activity` executed **before** every `read_saif` (`nom` / `cliff39p3` / `stress15pct`).
 

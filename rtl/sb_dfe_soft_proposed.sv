@@ -56,8 +56,8 @@ module sb_dfe_soft_proposed #(
     localparam int ENG_LAT       = 1 + N_SEC_STG;
     localparam int STG_LNCH_LAST = (H_LEN + W) / 2 + LNCH_OFF;
     localparam int DLY_PRI_TAIL  = (STG_LNCH_LAST - N_PRI_STG) + ENG_LAT;
-    // Exact overflow-free PM & gain widths (root-constrained max PM<=908 for K<=8, <=1035 for K=9)
-    localparam int PM_W          = (K_WIN <= 8) ? 10 : 11;      // Q7.3 (K<=8) or Q8.3 (K=9)
+    // Exact overflow-free PM & gain widths (rev_bm<=18, pwl<=126 -> max PM<=900 for K<=8, <=1026 for K=9)
+    localparam int PM_W          = (K_WIN <= 8) ? 10 : 11;      // UQ7.3 (K<=8) or UQ8.3 (K=9)
     localparam int GAIN_W        = PM_W + 1;                    // signed Q8.3 (K<=8) or Q9.3 (K=9)
 
     logic unused_sova;
